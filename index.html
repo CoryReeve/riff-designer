@@ -232,8 +232,9 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
       <div class="checks"><label><input type="checkbox" id="sadv"> Move on after each entry</label></div>
     </div>
     <details class="fold sm" data-fold="riffset" open><summary>Tempo and length</summary>
+      <p class="note" style="margin:0 0 4px">Song tempo is one setting for every riff and the whole song; it's the same number as on the Arrangement tab. Beats per bar and bars belong to this riff.</p>
       <div class="controls" style="margin-top:4px">
-        <div class="ctl"><span>Tempo (BPM)</span><input id="sbpm" type="number" min="40" max="260" inputmode="numeric" class="num"></div>
+        <div class="ctl"><span>Song tempo (BPM)</span><input id="sbpm" type="number" min="40" max="260" inputmode="numeric" class="num"></div>
         <div class="ctl"><span>Beats per bar</span><select id="sbeats"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
         <div class="ctl"><span>Bars</span><select id="sbars"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
         <div class="checks"><label><input type="checkbox" id="sloop"> Loop</label><label><input type="checkbox" id="sclick"> Click track</label></div>
@@ -273,7 +274,7 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
   <div class="card">
     <div class="controls" style="margin-top:0">
       <div class="ctl"><span>Song name</span><input id="aname" class="txt" maxlength="60" aria-label="Song name"></div>
-      <div class="ctl"><span>Tempo (BPM)</span><input id="abpm" type="number" min="40" max="260" inputmode="numeric" class="num"></div>
+      <div class="ctl"><span>Song tempo (BPM)</span><input id="abpm" type="number" min="40" max="260" inputmode="numeric" class="num"></div>
       <button class="primary" id="aplay" aria-pressed="false">▶ Play song</button>
       <div class="checks"><label><input type="checkbox" id="aloop"> Loop song</label></div>
     </div>
@@ -281,7 +282,7 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
     <datalist id="secnames"><option>Intro</option><option>Verse</option><option>Pre-chorus</option><option>Chorus</option><option>Bridge</option><option>Breakdown</option><option>Solo</option><option>Interlude</option><option>Outro</option></datalist>
     <div id="arows" class="arows"></div>
     <div class="btns" style="margin-top:10px"><button id="aadd">+ Add section</button></div>
-    <p class="note">Tempo and tuning are the same for the whole song. Each section plays one riff from your library; edit a riff with its Edit riff button and the song picks up the change.</p>
+    <p class="note">Song tempo and tuning are the same for the whole song (the tempo here is the same setting as in the Sequencer). Each section plays one riff from your library; edit a riff with its Edit riff button and the song picks up the change.</p>
     <h2 style="margin-top:20px">Export the song</h2>
     <div class="btns"><button id="amidi">MIDI file (all parts)</button><button id="awav" class="primary">WAV for Suno</button></div>
     <details class="fold sm" data-fold="sum" open><summary>Summary for Suno</summary>
