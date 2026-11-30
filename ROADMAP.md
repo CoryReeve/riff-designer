@@ -27,12 +27,13 @@ Still to come: triplet/swing grid, copy and paste of bars, undo.
 - Palm mute exported as softer notes or as keyswitch notes (numbers set to match your plugin).
 - Riffs saved and opened as `.riff.json` files.
 
-## Phase 4: Render for Suno (first version done)
+## Phase 4: Render for Suno (done)
 - "Bass follows guitar": a root-note bass line generated from the riff, then editable.
 - A drum lane (kick, snare, hi-hat, open hat, crash) with presets: rock, half-time, four on the floor, driving 8ths, industrial stomp. Exported to MIDI on channel 10 with General MIDI drum notes.
 - WAV export (repeat the riff 1–8 times) to upload as an audio seed.
 
-Still to come: better guitar and bass tones for the bounce, drum fills.
+- Better tones: double-tracked drive guitar (left/right), saturated bass with a sub layer, drum room reverb, and a gentle mix compressor.
+- "Add a fill to the last bar" in the drum pattern menu.
 
 ## Phase 5: Song structure
 Arrange saved riffs into sections (intro, verse, chorus, bridge), export the whole song, and get a summary of key, BPM, tuning and section map.

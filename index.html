@@ -465,17 +465,18 @@ function render(){
 
 /* ---------- audio: Karplus-Strong pluck ---------- */
 let ac=null,master=null,cache={};
+function glue(X){const c=X.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=3;c.attack.value=.005;c.release.value=.15;c.knee.value=6;c.connect(X.destination);return c}
 function audio(){
   if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
     /* iPhone: let sound play even with the ring/silent switch on */
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     try{const el=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=');el.loop=false;el.play().catch(()=>{})}catch(e){}
-    ac=new C();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination);
+    ac=new C();master=ac.createGain();master.gain.value=.7;master.connect(glue(ac));
     try{const b=ac.createBuffer(1,1,ac.sampleRate),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}}
   if(ac.state!=='running')ac.resume().catch(()=>{});return ac;
 }
-function pluck(m,ins=S.instr){
-  const key=ins+m;if(cache[key])return cache[key];
+function pluck(m,ins=S.instr,v=0){
+  const key=ins+m+'_'+v;if(cache[key])return cache[key];
   const sr=ac.sampleRate,f=hz(m),dur=ins==='bass'?3.5:3,len=Math.floor(sr*dur);
   const buf=ac.createBuffer(1,len,sr),out=buf.getChannelData(0);
   const total=sr/f-0.5,P=Math.max(2,Math.floor(total)),d=total-P,C=(1-d)/(1+d);
@@ -485,21 +486,28 @@ function pluck(m,ins=S.instr){
   for(let n=P;n<len;n++){const a=damp*.5*(out[n-P]+(n-P-1>=0?out[n-P-1]:0));const y=C*a+x1-C*y1;x1=a;y1=y;out[n]=y}
   return cache[key]=buf;
 }
-function chain(ins=S.instr,X=ac,out=master){
-  if(S.tone==='clean'||(ins==='bass'&&S.view==='seq')){const g=X.createGain();g.gain.value=ins==='bass'?.9:1;g.connect(out);return g}
-  const pre=X.createGain();pre.gain.value=4;
-  const ws=X.createWaveShaper(),k=60,N=2048,cv=new Float32Array(N);
-  for(let i=0;i<N;i++){const x=i*2/N-1;cv[i]=Math.tanh(k*x)/Math.tanh(k)}ws.curve=cv;ws.oversample='4x';
-  const hp=X.createBiquadFilter();hp.type='highpass';hp.frequency.value=ins==='bass'?40:90;
-  const lp=X.createBiquadFilter();lp.type='lowpass';lp.frequency.value=ins==='bass'?2200:3800;
-  const g=X.createGain();g.gain.value=.22;
-  pre.connect(hp);hp.connect(ws);ws.connect(lp);lp.connect(g);g.connect(out);return pre;
+/* Tone chains. Guitar drive: mid push, two clipping stages, scooped and rolled-off "cab", double-tracked left/right.
+   Bass: gentle saturation, low boost, roll-off. */
+function curve(k,asym=0){const N=2048,c=new Float32Array(N),z=Math.tanh(k*asym),n=Math.tanh(k*(1+asym))-z;for(let i=0;i<N;i++){const x=i*2/N-1;c[i]=(Math.tanh(k*(x+asym))-z)/n}return c}
+function eq(X,type,f,gain=0,Q=.9){const b=X.createBiquadFilter();b.type=type;b.frequency.value=f;b.gain.value=gain;b.Q.value=Q;return b}
+function link(...n){for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);return n[0]}
+function chain(ins=S.instr,X=ac,out=master,dbl=true){
+  if(ins==='bass'){const g=X.createGain();g.gain.value=1.4;const ws=X.createWaveShaper();ws.curve=curve(2.5);const o=X.createGain();o.gain.value=.55;
+    return link(g,ws,eq(X,'highpass',30,0,.7),eq(X,'peaking',90,3,.8),eq(X,'peaking',800,-2,1),eq(X,'lowpass',2800,0,.7),o,out)}
+  if(S.tone==='clean'){const g=X.createGain();g.gain.value=1;return link(g,eq(X,'lowpass',7500,0,.7),out)}
+  const amp=pan=>{
+    const pre=X.createGain();pre.gain.value=3;const w1=X.createWaveShaper();w1.curve=curve(4,.05);w1.oversample='4x';const w2=X.createWaveShaper();w2.curve=curve(10);w2.oversample='4x';
+    const g=X.createGain();g.gain.value=.2;const p=X.createStereoPanner?X.createStereoPanner():null;if(p)p.pan.value=pan;
+    const nodes=[pre,eq(X,'highpass',110,0,.7),eq(X,'peaking',750,4,1),eq(X,'lowpass',4500,0,.7),w1,eq(X,'highpass',40,0,.7),eq(X,'lowpass',3500,0,.7),w2,eq(X,'highpass',60,0,.7),
+      eq(X,'peaking',420,-4,1.2),eq(X,'peaking',2200,2.5,1),eq(X,'lowpass',4200,0,.7),eq(X,'lowpass',5000,0,.7),eq(X,'lowpass',6000,0,.7),g];
+    if(p)nodes.push(p);nodes.push(out);return link(...nodes)};
+  return dbl?[amp(-.8),amp(.8)]:amp(0);
 }
 function play(ms,gap){
   if(!audio()||!ms.length)return;
   ms.forEach((m,i)=>midiSend(S.instr,m,ac.currentTime+.02+i*gap,1.2,96));
   if(midiOut&&!S.exp.local)return;
-  const dest=chain(),t0=ac.currentTime+.02;
+  const dest=chain(S.instr,ac,master,false),t0=ac.currentTime+.02;
   ms.forEach((m,i)=>{const src=ac.createBufferSource();src.buffer=pluck(m);const g=ac.createGain();g.gain.value=.5/Math.sqrt(ms.length);src.connect(g);g.connect(dest);src.start(t0+i*gap)});
 }
 const lowToHigh=()=>notes().sort((a,b)=>a.s-b.s).map(n=>n.m);
@@ -641,7 +649,7 @@ function renderSeq(){
       h+=`<div class="nt${nt.pm?' pm':''}${nt.acc?' acc':''}${isSel?' sel':''}${q.mute[l]?' muted':''}" style="grid-row:${rows[nt.s]};grid-column:${nt.step+2}/span ${len}" data-lane="${l}" data-s="${nt.s}" data-step="${nt.step}" title="${full(t[nt.s]+nt.f)} · fret ${nt.f}${nt.pm?' · palm mute':''}${nt.acc?' · accent':''}">${nt.f}${nt.pm&&len>1?'<small>PM</small>':''}</div>`}
   }
   { const act=false,P=Object.entries(PRESETS);
-    h+=`<div class="lh" style="grid-row:${row};grid-column:1/-1"><span class="lname">Drums</span><select class="dpre" aria-label="Drum pattern"><option value="">Pattern…</option>${P.map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}<option value="clear">Clear drums</option></select><label class="dchk"><input type="checkbox" class="dcrash"${q.crash?' checked':''}> Crash on bar 1</label><button class="lmute" data-mute="drums" aria-pressed="${!!q.mute.drums}">${q.mute.drums?'Muted':'Mute'}</button></div>`;
+    h+=`<div class="lh" style="grid-row:${row};grid-column:1/-1"><span class="lname">Drums</span><select class="dpre" aria-label="Drum pattern"><option value="">Pattern…</option>${P.map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}<option value="fill">Add a fill to the last bar</option><option value="clear">Clear drums</option></select><label class="dchk"><input type="checkbox" class="dcrash"${q.crash?' checked':''}> Crash on bar 1</label><button class="lmute" data-mute="drums" aria-pressed="${!!q.mute.drums}">${q.mute.drums?'Muted':'Mute'}</button></div>`;
     row++;
     const on=new Set(q.drums.map(x=>x.d+x.step));
     for(const [d,name] of DRUMS){
@@ -662,18 +670,21 @@ function renderSeq(){
 let seqRun=null;
 function seqNoteSound(l,m,t,dur,pm,acc,dest,X=ac){
   if(X===ac){midiSend(l,m,t,dur,acc?120:pm&&S.exp.pmMode!=='ks'?80:96);if(midiOut&&!S.exp.local)return}
-  const src=X.createBufferSource();src.buffer=pluck(m,l);
-  const g=X.createGain(),v=(acc?.8:.5)*(pm?.85:1);
-  g.gain.setValueAtTime(v,t);
-  if(pm)g.gain.setTargetAtTime(0,t+.03,.07);
-  g.gain.setTargetAtTime(0,t+dur,.02);
-  if(pm){const f=X.createBiquadFilter();f.type='lowpass';f.frequency.value=l==='bass'?450:800;src.connect(f);f.connect(g)}else src.connect(g);
-  g.connect(dest);src.start(t);src.stop(t+dur+.3);
+  const v=(acc?.8:.5)*(pm?.85:1);
+  const voice=(buf,start,node)=>{
+    const src=X.createBufferSource();src.buffer=buf;const g=X.createGain();
+    g.gain.setValueAtTime(v,start);if(pm)g.gain.setTargetAtTime(0,start+.03,.07);g.gain.setTargetAtTime(0,start+dur,.02);
+    if(pm){link(src,eq(X,'lowpass',l==='bass'?450:800,0,.7),g)}else src.connect(g);
+    g.connect(node);src.start(start);src.stop(start+dur+.3);
+  };
+  if(Array.isArray(dest)){voice(pluck(m,l,0),t,dest[0]);voice(pluck(m,l,1),t+.012,dest[1])}else voice(pluck(m,l,0),t,dest);
+  if(l==='bass'){const o=X.createOscillator(),g=X.createGain();o.frequency.value=hz(m);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pm?.09:.14,t+.01);g.gain.setTargetAtTime(0,pm?t+.05:t+dur,pm?.06:.03);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.3)}
 }
+
 function clickSound(t,strong){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=strong?1500:1000;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g);g.connect(master);o.start(t);o.stop(t+.05)}
 function seqStart(){
   if(!audio())return;
-  const dest={guitar:chain('guitar'),bass:(()=>{const g=ac.createGain();g.gain.value=.9;g.connect(master);return g})(),drums:drumsDest(ac,master)};
+  const dest={guitar:chain('guitar'),bass:chain('bass'),drums:drumsDest(ac,master)};
   seqRun={dest,step:0,time:ac.currentTime+.08,queue:[],ending:null};
   seqRun.timer=setInterval(seqSchedule,25);seqSchedule();requestAnimationFrame(seqFrame);
   $('splay').textContent='■ Stop';$('splay').setAttribute('aria-pressed','true');
@@ -707,7 +718,7 @@ function seqFrame(){
 /* events */
 let bfgArm=0;
 $('seqgrid').addEventListener('change',e=>{
-  if(e.target.classList.contains('dpre')){const v=e.target.value;if(v==='clear')S.seq.drums=[];else if(v)applyPreset(v);if(v&&S.seq.drums.length===0&&v!=='clear')$('smsg').textContent='';render();if(v&&v!=='clear'&&!seqRun){$('smsg').textContent='Drum pattern filled in. Click cells to add or remove hits.'}}
+  if(e.target.classList.contains('dpre')){const v=e.target.value;if(v==='clear')S.seq.drums=[];else if(v==='fill')addFill();else if(v)applyPreset(v);if(v&&S.seq.drums.length===0&&v!=='clear')$('smsg').textContent='';render();if(v&&v!=='clear'&&!seqRun){$('smsg').textContent='Drum pattern filled in. Click cells to add or remove hits.'}}
   if(e.target.classList.contains('dcrash')){S.seq.crash=e.target.checked;const has=S.seq.drums.some(x=>x.d==='c'&&x.step===0);if(S.seq.crash&&!has)S.seq.drums.push({step:0,d:'c'});if(!S.seq.crash)S.seq.drums=S.seq.drums.filter(x=>!(x.d==='c'&&x.step===0));render()}
 });
 $('seqgrid').addEventListener('click',e=>{
@@ -888,17 +899,25 @@ function applyPreset(key){
   if(S.seq.crash)out.push({step:0,d:'c'});
   S.seq.drums=out;
 }
+function addFill(){
+  const b=S.seq.beats,per=4*b,start=(S.seq.bars-1)*per+(b-2)*4,end=S.seq.bars*per;
+  S.seq.drums=S.seq.drums.filter(x=>x.step<start||x.step>=end);
+  for(let st=start;st<end;st++){const off=st-start;if(off<4){if(off%2===0)S.seq.drums.push({step:st,d:'s'});if(off===0)S.seq.drums.push({step:st,d:'k'})}else{S.seq.drums.push({step:st,d:'s'});if(off===4||off===6)S.seq.drums.push({step:st,d:'k'})}}
+}
 let noiseBuf=null;
 function noise(){if(!noiseBuf){const n=Math.floor(ac.sampleRate*1.6);noiseBuf=ac.createBuffer(1,n,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}return noiseBuf}
 function drumSound(ctx,d,t,dest){
   const env=(g,v,dec)=>{g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dec)};
-  if(d==='k'){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);env(g,1.1,.42);o.connect(g);g.connect(dest);o.start(t);o.stop(t+.45);return}
+  if(d==='k'){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);env(g,1.1,.42);o.connect(g);g.connect(dest);o.start(t);o.stop(t+.45);
+    const c=ctx.createBufferSource();c.buffer=noise();const cg=ctx.createGain();env(cg,.35,.02);link(c,eq(ctx,'highpass',3000,0,.7),cg,dest);c.start(t);c.stop(t+.03);return}
   const spec={s:['bandpass',1800,.75,.2],h:['highpass',7500,.32,.05],o:['highpass',6500,.3,.32],c:['highpass',4200,.4,1.4]}[d];if(!spec)return;
   const src=ctx.createBufferSource();src.buffer=noise();const f=ctx.createBiquadFilter();f.type=spec[0];f.frequency.value=spec[1];const g=ctx.createGain();env(g,spec[2],spec[3]);
   src.connect(f);f.connect(g);g.connect(dest);src.start(t);src.stop(t+spec[3]+.05);
   if(d==='s'){const o=ctx.createOscillator(),g2=ctx.createGain();o.frequency.value=190;env(g2,.45,.1);o.connect(g2);g2.connect(dest);o.start(t);o.stop(t+.12)}
 }
-function drumsDest(ctx,out){const g=ctx.createGain();g.gain.value=.75;g.connect(out);return g}
+const irs={};
+function room(ctx){const sr=ctx.sampleRate;if(!irs[sr]){const n=Math.floor(sr*.7),b=new AudioBuffer({numberOfChannels:2,length:n,sampleRate:sr});for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}irs[sr]=b}const cv=ctx.createConvolver();cv.buffer=irs[sr];return cv}
+function drumsDest(ctx,out){const g=ctx.createGain();g.gain.value=.75;g.connect(out);try{const send=ctx.createGain();send.gain.value=.18;const cv=room(ctx);g.connect(send);send.connect(cv);cv.connect(out)}catch(e){}return g}
 /* bass from guitar */
 function bassFromGuitar(){
   const gt=laneTun('guitar'),bt=laneTun('bass'),T=totalSteps(),BF=INSTR.bass.frets;
@@ -919,8 +938,8 @@ async function renderWav(reps){
   if(!audio())return null;
   const sr=44100,sd=stepDur(),T=totalSteps(),dur=T*sd*reps+2;
   const ctx=new OfflineAudioContext(2,Math.ceil(sr*dur),sr);
-  const out=ctx.createGain();out.gain.value=.7;out.connect(ctx.destination);
-  const dest={guitar:chain('guitar',ctx,out),bass:(()=>{const g=ctx.createGain();g.gain.value=.9;g.connect(out);return g})(),drums:drumsDest(ctx,out)};
+  const out=ctx.createGain();out.gain.value=.7;out.connect(glue(ctx));
+  const dest={guitar:chain('guitar',ctx,out),bass:chain('bass',ctx,out),drums:drumsDest(ctx,out)};
   for(let r=0;r<reps;r++)for(let st=0;st<T;st++){const t=.05+(r*T+st)*sd;
     for(const l of ['guitar','bass']){if(S.seq.mute[l])continue;const tu=laneTun(l);
       for(const n of S.seq.notes[l])if(n.step===st&&n.s<tu.length)seqNoteSound(l,tu[n.s]+n.f,t,Math.min(n.len,T-st)*sd,n.pm,n.acc,dest[l],ctx)}
