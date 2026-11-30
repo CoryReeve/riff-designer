@@ -2,7 +2,11 @@
 
 A single-page browser tool for getting guitar and bass ideas into a DAW (Reaper, GarageBand) and into AI music tools like Suno.
 
-It runs entirely in the browser: no install, no server, no account. Open `index.html` and play.
+It runs entirely in the browser: no install, no server, no account.
+
+**Use it now: https://coryreeve.github.io/riff-designer/**
+
+Or download the repo and open `index.html`.
 
 ## What it does today (Phase 1: Fret to MIDI)
 
