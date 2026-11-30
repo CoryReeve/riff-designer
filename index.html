@@ -115,6 +115,8 @@ kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:
 .num{font:inherit;font-size:16px;width:88px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#xwav{background:var(--red);border-color:var(--red);color:#fff}
+#xwav:disabled{opacity:.6}
 #splay{min-width:104px;background:var(--red);border-color:var(--red);color:#fff}
 #splay[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .seqwrap{position:relative;overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px;--cw:30px}
@@ -140,6 +142,14 @@ kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:
 .nt.acc{background:var(--red)}.nt.acc.pm{background:repeating-linear-gradient(135deg,var(--red) 0 6px,#b52a20 6px 12px)}
 .nt.sel{outline:2px solid var(--ink);outline-offset:1px}
 .nt.muted{opacity:.35}
+.lname{font:700 15px Barlow;padding:0 4px}
+.lh select{min-height:26px;font-size:14px;padding:0 6px;border-radius:6px}
+.dchk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.sl.dl{font:600 12px/30px Barlow}
+.dc{display:grid;place-items:center}
+.dc::after{display:none}
+.dh{width:14px;height:14px;border-radius:50%;background:var(--ink);box-shadow:inset 0 -2px 0 #0005}
+.dh.muted{opacity:.3}
 .playhead{position:absolute;top:0;bottom:0;width:30px;background:#2a6fdb33;border-left:2px solid #2a6fdb;pointer-events:none;display:none;z-index:4}
 textarea{width:100%;font:13px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font:700 22px/1.1 "Barlow Condensed",sans-serif;width:max-content;max-width:100%}
@@ -210,10 +220,14 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
       <p class="note" id="xframe" hidden>You're in the Claude preview, which blocks downloads and MIDI. Open the tool from GitHub Pages or the local file for these.</p>
       <div class="controls" style="margin-top:4px">
         <div class="ctl"><span>Riff name</span><input id="xname" class="txt" maxlength="40" aria-label="Riff name"></div>
-        <div class="ctl"><span>MIDI file</span><div class="seg"><button id="xboth">Guitar + bass</button><button id="xgtr">Guitar</button><button id="xbass">Bass</button></div></div>
+        <div class="ctl"><span>MIDI file</span><div class="seg"><button id="xboth">All parts</button><button id="xgtr">Guitar</button><button id="xbass">Bass</button><button id="xdrums">Drums</button></div></div>
         <div class="ctl"><span>Palm mute in MIDI as</span><select id="xpm"><option value="vel">Softer notes (velocity 80)</option><option value="ks">Keyswitch notes</option></select></div>
         <div class="ctl" id="xks"><span>Keyswitch: mute / open</span><div style="display:flex;gap:6px"><input id="xkspm" type="number" min="0" max="127" class="num" aria-label="Palm mute keyswitch note"><input id="xksopen" type="number" min="0" max="127" class="num" aria-label="Open keyswitch note"></div></div>
       </div>
+      <div class="controls" style="margin-top:4px">
+        <div class="ctl"><span>Audio for Suno</span><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="xreps" aria-label="Times through the riff"><option value="1">Play once</option><option value="2">Repeat 2×</option><option value="4">Repeat 4×</option><option value="8">Repeat 8×</option></select><button id="xwav" class="primary">Download WAV</button></div></div>
+      </div>
+      <p class="note" id="xwavinfo"></p>
       <p class="note">Files have a tempo, time signature and one named track per part (guitar on its channel, bass on its), so Reaper and GarageBand import them as separate tracks. Accents go out as louder notes. Keyswitch numbers are MIDI note numbers; check your guitar plugin's manual for the right ones.</p>
       <div class="controls">
         <div class="ctl"><span>Live MIDI out</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="xconnect">Connect MIDI</button><select id="xport" aria-label="MIDI output"><option value="">Not connected</option></select><button id="xpanic" title="Stop all notes">All notes off</button></div></div>
@@ -316,8 +330,8 @@ const $=id=>document.getElementById(id);
 
 let S={instr:'guitar',tun:{guitar:INSTR.guitar.tunings[0].notes.slice(),bass:INSTR.bass.tunings[0].notes.slice()},
   tid:{guitar:'std',bass:'std'},mode:'single',acc:'auto',oct:'sci',tone:'clean',sound:true,labels:false,ghost:true,sel:{guitar:[],bass:[]},croot:7,ctype:'',cpitch:'shape',mine:[],folds:{},view:'fret',
-  seq:{bpm:100,beats:4,bars:2,loop:true,click:false,len:1,pm:false,acc:false,adv:true,cur:0,str:0,notes:{guitar:[],bass:[]},mute:{guitar:false,bass:false}},
-  exp:{name:'Riff',pmMode:'vel',ksPM:24,ksOpen:26,ch:{guitar:1,bass:2},local:true}};
+  seq:{bpm:100,beats:4,bars:2,loop:true,click:false,len:1,pm:false,acc:false,adv:true,cur:0,str:0,notes:{guitar:[],bass:[]},mute:{guitar:false,bass:false,drums:false},drums:[],crash:true,crashEvery:false},
+  exp:{name:'Riff',pmMode:'vel',ksPM:24,ksOpen:26,ch:{guitar:1,bass:2},local:true,reps:4}};
 try{const s=JSON.parse(localStorage.getItem('fret2midi')||'null');if(s&&s.tun){const d=S;S=Object.assign({},d,s);S.seq=Object.assign({},d.seq,s.seq||{});S.exp=Object.assign({},d.exp,s.exp||{})}}catch(e){}
 const save=()=>{try{localStorage.setItem('fret2midi',JSON.stringify(S))}catch(e){}};
 
@@ -471,15 +485,15 @@ function pluck(m,ins=S.instr){
   for(let n=P;n<len;n++){const a=damp*.5*(out[n-P]+(n-P-1>=0?out[n-P-1]:0));const y=C*a+x1-C*y1;x1=a;y1=y;out[n]=y}
   return cache[key]=buf;
 }
-function chain(ins=S.instr){
-  if(S.tone==='clean'||(ins==='bass'&&S.view==='seq')){const g=ac.createGain();g.gain.value=ins==='bass'?.9:1;g.connect(master);return g}
-  const pre=ac.createGain();pre.gain.value=4;
-  const ws=ac.createWaveShaper(),k=60,N=2048,cv=new Float32Array(N);
+function chain(ins=S.instr,X=ac,out=master){
+  if(S.tone==='clean'||(ins==='bass'&&S.view==='seq')){const g=X.createGain();g.gain.value=ins==='bass'?.9:1;g.connect(out);return g}
+  const pre=X.createGain();pre.gain.value=4;
+  const ws=X.createWaveShaper(),k=60,N=2048,cv=new Float32Array(N);
   for(let i=0;i<N;i++){const x=i*2/N-1;cv[i]=Math.tanh(k*x)/Math.tanh(k)}ws.curve=cv;ws.oversample='4x';
-  const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=ins==='bass'?40:90;
-  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=ins==='bass'?2200:3800;
-  const g=ac.createGain();g.gain.value=.22;
-  pre.connect(hp);hp.connect(ws);ws.connect(lp);lp.connect(g);g.connect(master);return pre;
+  const hp=X.createBiquadFilter();hp.type='highpass';hp.frequency.value=ins==='bass'?40:90;
+  const lp=X.createBiquadFilter();lp.type='lowpass';lp.frequency.value=ins==='bass'?2200:3800;
+  const g=X.createGain();g.gain.value=.22;
+  pre.connect(hp);hp.connect(ws);ws.connect(lp);lp.connect(g);g.connect(out);return pre;
 }
 function play(ms,gap){
   if(!audio()||!ms.length)return;
@@ -616,7 +630,7 @@ function renderSeq(){
   row++;
   for(const l of ['guitar','bass']){
     const t=laneTun(l),n=t.length,act=S.instr===l,tn=(INSTR[l].tunings.find(x=>x.id===S.tid[l])||{name:'Custom'}).name;
-    h+=`<div class="lh${act?' act':''}" style="grid-row:${row};grid-column:1/-1"><button class="lsel" data-lane="${l}">${l==='guitar'?'Guitar':'Bass'}</button><span>${esc(tn)}</span><button class="lmute" data-mute="${l}" aria-pressed="${q.mute[l]}">${q.mute[l]?'Muted':'Mute'}</button></div>`;
+    h+=`<div class="lh${act?' act':''}" style="grid-row:${row};grid-column:1/-1"><button class="lsel" data-lane="${l}">${l==='guitar'?'Guitar':'Bass'}</button><span>${esc(tn)}</span>${l==='bass'?'<button class="bfg" title="Write a bass line an octave under the guitar\u2019s lowest notes">From guitar</button>':''}<button class="lmute" data-mute="${l}" aria-pressed="${q.mute[l]}">${q.mute[l]?'Muted':'Mute'}</button></div>`;
     row++;
     const rows={};for(let i=n-1;i>=0;i--){rows[i]=row;
       h+=`<div class="sl${act&&q.str===i?' on':''}" style="grid-row:${row};grid-column:1">${full(t[i])}</div>`;
@@ -626,7 +640,17 @@ function renderSeq(){
       const isSel=act&&q.str===nt.s&&q.cur===nt.step;
       h+=`<div class="nt${nt.pm?' pm':''}${nt.acc?' acc':''}${isSel?' sel':''}${q.mute[l]?' muted':''}" style="grid-row:${rows[nt.s]};grid-column:${nt.step+2}/span ${len}" data-lane="${l}" data-s="${nt.s}" data-step="${nt.step}" title="${full(t[nt.s]+nt.f)} · fret ${nt.f}${nt.pm?' · palm mute':''}${nt.acc?' · accent':''}">${nt.f}${nt.pm&&len>1?'<small>PM</small>':''}</div>`}
   }
+  { const act=false,P=Object.entries(PRESETS);
+    h+=`<div class="lh" style="grid-row:${row};grid-column:1/-1"><span class="lname">Drums</span><select class="dpre" aria-label="Drum pattern"><option value="">Pattern…</option>${P.map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}<option value="clear">Clear drums</option></select><label class="dchk"><input type="checkbox" class="dcrash"${q.crash?' checked':''}> Crash on bar 1</label><button class="lmute" data-mute="drums" aria-pressed="${!!q.mute.drums}">${q.mute.drums?'Muted':'Mute'}</button></div>`;
+    row++;
+    const on=new Set(q.drums.map(x=>x.d+x.step));
+    for(const [d,name] of DRUMS){
+      h+=`<div class="sl dl" style="grid-row:${row};grid-column:1">${name}</div>`;
+      for(let st=0;st<T;st++)h+=`<div class="sc dc${cls(st)}" style="grid-row:${row};grid-column:${st+2}" data-drum="${d}" data-step="${st}">${on.has(d+st)?`<span class="dh${q.mute.drums?' muted':''}"></span>`:''}</div>`;
+      row++}
+  }
   g.innerHTML=h;
+  renderWavInfo();
   const at=seqNotesAt(S.instr,q.cur),here=at.find(n=>n.s===q.str);
   $('sfret').value=here?here.f:'';
   const d=detect(at.map(n=>({s:n.s,f:n.f,m:tuning()[n.s]+n.f})));
@@ -636,21 +660,20 @@ function renderSeq(){
 }
 /* playback */
 let seqRun=null;
-function seqNoteSound(l,m,t,dur,pm,acc,dest){
-  midiSend(l,m,t,dur,acc?120:pm&&S.exp.pmMode!=='ks'?80:96);
-  if(midiOut&&!S.exp.local)return;
-  const src=ac.createBufferSource();src.buffer=pluck(m,l);
-  const g=ac.createGain(),v=(acc?.8:.5)*(pm?.85:1);
+function seqNoteSound(l,m,t,dur,pm,acc,dest,X=ac){
+  if(X===ac){midiSend(l,m,t,dur,acc?120:pm&&S.exp.pmMode!=='ks'?80:96);if(midiOut&&!S.exp.local)return}
+  const src=X.createBufferSource();src.buffer=pluck(m,l);
+  const g=X.createGain(),v=(acc?.8:.5)*(pm?.85:1);
   g.gain.setValueAtTime(v,t);
   if(pm)g.gain.setTargetAtTime(0,t+.03,.07);
   g.gain.setTargetAtTime(0,t+dur,.02);
-  if(pm){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=l==='bass'?450:800;src.connect(f);f.connect(g)}else src.connect(g);
+  if(pm){const f=X.createBiquadFilter();f.type='lowpass';f.frequency.value=l==='bass'?450:800;src.connect(f);f.connect(g)}else src.connect(g);
   g.connect(dest);src.start(t);src.stop(t+dur+.3);
 }
 function clickSound(t,strong){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=strong?1500:1000;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g);g.connect(master);o.start(t);o.stop(t+.05)}
 function seqStart(){
   if(!audio())return;
-  const dest={guitar:chain('guitar'),bass:(()=>{const g=ac.createGain();g.gain.value=.9;g.connect(master);return g})()};
+  const dest={guitar:chain('guitar'),bass:(()=>{const g=ac.createGain();g.gain.value=.9;g.connect(master);return g})(),drums:drumsDest(ac,master)};
   seqRun={dest,step:0,time:ac.currentTime+.08,queue:[],ending:null};
   seqRun.timer=setInterval(seqSchedule,25);seqSchedule();requestAnimationFrame(seqFrame);
   $('splay').textContent='■ Stop';$('splay').setAttribute('aria-pressed','true');
@@ -665,6 +688,7 @@ function seqSchedule(){
   while(r.time<ac.currentTime+.12&&r.ending===null){
     const st=r.step;
     if(S.seq.click&&st%4===0)clickSound(r.time,st%(4*S.seq.beats)===0);
+    if(!S.seq.mute.drums)for(const h of S.seq.drums)if(h.step===st){drumSound(ac,h.d,r.time,r.dest.drums);if(midiOut){const dm=DRUMS.find(x=>x[0]===h.d);try{const now=performance.now(),at=now+Math.max(0,(r.time-ac.currentTime)*1000);midiOut.send([0x99,dm[2],100],at);midiOut.send([0x89,dm[2],0],at+80)}catch(e){}}}
     for(const l of ['guitar','bass']){if(S.seq.mute[l])continue;const t=laneTun(l);
       for(const n of S.seq.notes[l])if(n.step===st&&n.s<t.length)seqNoteSound(l,t[n.s]+n.f,r.time,Math.min(n.len,T-st)*sd,n.pm,n.acc,r.dest[l])}
     r.queue.push({st,t:r.time});r.time+=sd;r.step++;
@@ -681,7 +705,21 @@ function seqFrame(){
   requestAnimationFrame(seqFrame);
 }
 /* events */
+let bfgArm=0;
+$('seqgrid').addEventListener('change',e=>{
+  if(e.target.classList.contains('dpre')){const v=e.target.value;if(v==='clear')S.seq.drums=[];else if(v)applyPreset(v);if(v&&S.seq.drums.length===0&&v!=='clear')$('smsg').textContent='';render();if(v&&v!=='clear'&&!seqRun){$('smsg').textContent='Drum pattern filled in. Click cells to add or remove hits.'}}
+  if(e.target.classList.contains('dcrash')){S.seq.crash=e.target.checked;const has=S.seq.drums.some(x=>x.d==='c'&&x.step===0);if(S.seq.crash&&!has)S.seq.drums.push({step:0,d:'c'});if(!S.seq.crash)S.seq.drums=S.seq.drums.filter(x=>!(x.d==='c'&&x.step===0));render()}
+});
 $('seqgrid').addEventListener('click',e=>{
+  if(e.target.closest('select,label'))return;
+  const bf=e.target.closest('.bfg');
+  if(bf){if(!S.seq.notes.guitar.length){$('smsg').textContent='Write a guitar part first; the bass follows it.';return}
+    if(S.seq.notes.bass.length&&Date.now()-bfgArm>3000){bfgArm=Date.now();bf.textContent='Replace bass?';setTimeout(()=>{if(bf.isConnected)bf.textContent='From guitar'},3000);return}
+    bfgArm=0;const n=bassFromGuitar();render();$('smsg').textContent=`Wrote ${n} bass note${n===1?'':'s'} an octave under the guitar. Edit freely.`;return}
+  const dc=e.target.closest('.dc');
+  if(dc){const d=dc.dataset.drum,st=+dc.dataset.step,i=S.seq.drums.findIndex(x=>x.d===d&&x.step===st);
+    if(i>=0)S.seq.drums.splice(i,1);else{S.seq.drums.push({step:st,d});if(S.sound&&audio())drumSound(ac,d,ac.currentTime+.01,drumsDest(ac,master))}
+    render();return}
   const m=e.target.closest('[data-mute]');if(m){const l=m.dataset.mute;S.seq.mute[l]=!S.seq.mute[l];render();return}
   const ls=e.target.closest('[data-lane]:not(.sc):not(.nt)');if(ls&&ls.classList.contains('lsel')){S.instr=ls.dataset.lane;S.seq.str=Math.min(S.seq.str,nStr()-1);render();return}
   const c=e.target.closest('.sc,.nt');
@@ -716,14 +754,14 @@ $('sdel').addEventListener('click',()=>{setNote(S.instr,S.seq.str,S.seq.cur,null
 $('sfret').addEventListener('change',e=>{const v=e.target.value.trim();
   if(v===''){setNote(S.instr,S.seq.str,S.seq.cur,null)}else{const f=Math.max(0,Math.min(frets(),Math.round(+v)));if(!isNaN(f)){setNote(S.instr,S.seq.str,S.seq.cur,f);seqHear()}}render()});
 let clearArm=0;
-$('sclear').addEventListener('click',()=>{if(Date.now()-clearArm<3000){S.seq.notes={guitar:[],bass:[]};S.seq.cur=0;clearArm=0;$('sclear').textContent='Clear riff';render();$('smsg').textContent='Riff cleared.'}
+$('sclear').addEventListener('click',()=>{if(Date.now()-clearArm<3000){S.seq.notes={guitar:[],bass:[]};S.seq.drums=[];S.seq.cur=0;clearArm=0;$('sclear').textContent='Clear riff';render();$('smsg').textContent='Riff cleared.'}
   else{clearArm=Date.now();$('sclear').textContent='Click again to clear';setTimeout(()=>{$('sclear').textContent='Clear riff'},3000)}});
-$('scopy').addEventListener('click',async()=>{const code=JSON.stringify({v:1,seq:{bpm:S.seq.bpm,beats:S.seq.beats,bars:S.seq.bars,notes:S.seq.notes},tun:S.tun,tid:S.tid});
+$('scopy').addEventListener('click',async()=>{const code=JSON.stringify({v:1,seq:{bpm:S.seq.bpm,beats:S.seq.beats,bars:S.seq.bars,notes:S.seq.notes,drums:S.seq.drums},tun:S.tun,tid:S.tid});
   $('scode').value=code;try{await navigator.clipboard.writeText(code);$('smsg').textContent='Riff code copied. Paste it anywhere to keep it.'}catch(e){$('smsg').textContent='Copy was blocked; select the code in the box and copy it.'}});
 $('sload').addEventListener('click',()=>{try{const o=JSON.parse($('scode').value);if(!o||!o.seq||!o.seq.notes)throw 0;
   const ok=a=>Array.isArray(a)&&a.every(n=>Number.isInteger(n.step)&&Number.isInteger(n.s)&&Number.isInteger(n.f)&&Number.isInteger(n.len));
   if(!ok(o.seq.notes.guitar||[])||!ok(o.seq.notes.bass||[]))throw 0;
-  Object.assign(S.seq,{bpm:+o.seq.bpm||100,beats:+o.seq.beats||4,bars:+o.seq.bars||2,notes:{guitar:o.seq.notes.guitar||[],bass:o.seq.notes.bass||[]},cur:0});
+  Object.assign(S.seq,{bpm:+o.seq.bpm||100,beats:+o.seq.beats||4,bars:+o.seq.bars||2,notes:{guitar:o.seq.notes.guitar||[],bass:o.seq.notes.bass||[]},drums:Array.isArray(o.seq.drums)?o.seq.drums.filter(x=>Number.isInteger(x.step)&&DRUMS.some(d=>d[0]===x.d)):[],cur:0});
   if(o.tun&&Array.isArray(o.tun.guitar)&&Array.isArray(o.tun.bass)){S.tun=o.tun;if(o.tid)S.tid=o.tid}
   render();$('smsg').textContent='Riff loaded.'}catch(e){$('smsg').textContent='That doesn’t look like riff code from this tool.'}});
 /* ---------- Phase 3: MIDI files + live MIDI out ---------- */
@@ -752,16 +790,21 @@ function laneEvents(l,ch){
   }
   return evs;
 }
+function drumEvents(){
+  const T=totalSteps(),evs=[{t:0,o:-2,d:txt(0x03,'Drums')}];
+  for(const h of S.seq.drums){if(h.step>=T)continue;const n=DRUMS.find(x=>x[0]===h.d)[2],on=h.step*TPS;evs.push({t:on,o:2,d:[0x99,n,h.d==='k'||h.d==='s'?110:90]},{t:on+TPS/2,o:0,d:[0x89,n,0]})}
+  return evs;
+}
 function buildMidi(lanes){
   const T=totalSteps()*TPS,us=Math.round(60000000/S.seq.bpm);
   const meta=[{t:0,o:0,d:txt(0x03,S.exp.name||'Riff')},{t:0,o:1,d:[0xFF,0x51,0x03,(us>>16)&255,(us>>8)&255,us&255]},{t:0,o:2,d:[0xFF,0x58,0x04,S.seq.beats,2,24,8]}];
-  const tracks=[trackBytes(meta,T),...lanes.map(l=>trackBytes(laneEvents(l,S.exp.ch[l]-1),T))];
+  const tracks=[trackBytes(meta,T),...lanes.filter(l=>l!=='drums'||S.seq.drums.length).map(l=>trackBytes(l==='drums'?drumEvents():laneEvents(l,S.exp.ch[l]-1),T))];
   return new Uint8Array([...chunk('MThd',[0,1,0,tracks.length,PPQ>>8,PPQ&255]),...tracks.flatMap(tr=>chunk('MTrk',tr))]);
 }
 const fileBase=()=>((S.exp.name||'riff').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-')||'riff');
 /* Inside the Claude preview, files go through its save capability; MIDI isn't an allowed type there, so it's zipped. */
 let dlCap=null;
-try{if(inFrame&&window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{dlCap=d;$('xframe').textContent='You\u2019re in the Claude preview: MIDI files come zipped (unzip to get the .mid), and live MIDI out doesn\u2019t work here. On GitHub Pages or the local file, .mid files download directly.'}).catch(()=>{})}catch(e){}
+try{if(inFrame&&window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{dlCap=d;$('xframe').textContent='You\u2019re in the Claude preview: MIDI and WAV files come zipped (unzip to get them), and live MIDI out doesn\u2019t work here. On GitHub Pages or the local file, .mid files download directly.'}).catch(()=>{})}catch(e){}
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(b){let c=0xFFFFFFFF;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
 function zipOne(name,data){
@@ -774,7 +817,7 @@ function zipOne(name,data){
 }
 function download(bytes,name,type){
   if(dlCap){
-    let fn=name,data=bytes;if(/\.mid$/.test(name)){data=zipOne(name,bytes);fn=name.replace(/\.mid$/,'-midi.zip')}
+    let fn=name,data=bytes;const m=name.match(/\.(mid|wav)$/);if(m){data=zipOne(name,bytes);fn=name.replace(/\.(mid|wav)$/,'-'+m[1]+'.zip')}
     dlCap.save({filename:fn,data:data.slice(0)}).then(()=>{$('xmsg').textContent='Saved '+fn+'.'}).catch(e=>{
       const c=e&&e.code;$('xmsg').textContent=c==='declined'?'Save cancelled.':c==='rate_limited'?'Another save is still open; try again in a moment.':'Saving isn\u2019t available here; open the tool from GitHub Pages or the local file.'});
     return}
@@ -782,8 +825,9 @@ function download(bytes,name,type){
   $('xmsg').textContent=inFrame?'If nothing downloaded, this preview blocks downloads: open the tool from GitHub Pages or the local file.':'Downloaded '+name+'.';
 }
 function exportMidi(which){
-  const lanes=which==='both'?['guitar','bass']:[which];
-  if(lanes.every(l=>!S.seq.notes[l].some(n=>n.step<totalSteps()))){$('xmsg').textContent='Nothing to export yet: that part is empty.';return}
+  const lanes=which==='both'?['guitar','bass','drums']:[which];
+  const has=l=>l==='drums'?S.seq.drums.some(n=>n.step<totalSteps()):S.seq.notes[l].some(n=>n.step<totalSteps());
+  if(!lanes.some(has)){$('xmsg').textContent='Nothing to export yet: that part is empty.';return}
   download(buildMidi(lanes),fileBase()+(which==='both'?'':'-'+which)+'.mid','audio/midi');
 }
 /* live MIDI out */
@@ -804,11 +848,12 @@ function renderMidiPorts(){
 function renderExport(){
   $('xname').value=S.exp.name;$('xpm').value=S.exp.pmMode;$('xks').hidden=S.exp.pmMode!=='ks';
   $('xkspm').value=S.exp.ksPM;$('xksopen').value=S.exp.ksOpen;$('xchg').value=S.exp.ch.guitar;$('xchb').value=S.exp.ch.bass;$('xlocal').checked=S.exp.local;
-  $('xframe').hidden=!inFrame;
+  $('xframe').hidden=!inFrame;$('xreps').value=S.exp.reps;
 }
 $('xboth').addEventListener('click',()=>exportMidi('both'));
 $('xgtr').addEventListener('click',()=>exportMidi('guitar'));
 $('xbass').addEventListener('click',()=>exportMidi('bass'));
+$('xdrums').addEventListener('click',()=>exportMidi('drums'));
 $('xname').addEventListener('change',e=>{S.exp.name=e.target.value.slice(0,40);save()});
 $('xpm').addEventListener('change',e=>{S.exp.pmMode=e.target.value;render()});
 $('xkspm').addEventListener('change',e=>{S.exp.ksPM=Math.max(0,Math.min(127,+e.target.value||0));render()});
@@ -824,9 +869,80 @@ $('xconnect').addEventListener('click',async()=>{
 $('xport').addEventListener('change',e=>{midiPanic();midiOut=e.target.value&&midiAcc?midiAcc.outputs.get(e.target.value):null;$('xmidimsg').textContent=midiOut?'Sending to '+midiOut.name+'. Arm a track in your DAW with this port as its input.':''});
 $('xpanic').addEventListener('click',midiPanic);
 /* riff files */
-$('sdl').addEventListener('click',()=>{const code=JSON.stringify({v:1,app:'riff-designer',seq:{bpm:S.seq.bpm,beats:S.seq.beats,bars:S.seq.bars,notes:S.seq.notes},tun:S.tun,tid:S.tid},null,1);
+$('sdl').addEventListener('click',()=>{const code=JSON.stringify({v:1,app:'riff-designer',seq:{bpm:S.seq.bpm,beats:S.seq.beats,bars:S.seq.bars,notes:S.seq.notes,drums:S.seq.drums},tun:S.tun,tid:S.tid},null,1);
   download(new TextEncoder().encode(code),fileBase()+'.riff.json','application/json')});
 $('sfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('scode').value=await f.text();$('sload').click();e.target.value=''});
+
+/* ---------- Phase 4: drums, bass from guitar, WAV for Suno ---------- */
+const DRUMS=[['c','Crash',49],['o','Open hat',46],['h','Hi-hat',42],['s','Snare',38],['k','Kick',36]];
+const PRESETS={
+  rock:{name:'Rock beat',f:(st,b)=>{const bt=Math.floor(st/4),off=st%4;const r=[];if(off%2===0)r.push('h');if(off===0&&bt%2===0)r.push('k');if(off===2&&bt===b-2)r.push('k');if(off===0&&bt%2===1)r.push('s');return r}},
+  half:{name:'Half-time',f:(st,b)=>{const bt=Math.floor(st/4),off=st%4,mid=b%2===0?b/2:b-1;const r=[];if(off%2===0)r.push('h');if(st===0||(bt===mid-1&&off===2))r.push('k');if(bt===mid&&off===0)r.push('s');return r}},
+  four:{name:'Four on the floor',f:(st,b)=>{const bt=Math.floor(st/4),off=st%4;const r=[];if(off===0)r.push('k');if(off===2)r.push('o');if(off===0&&bt%2===1)r.push('s');return r}},
+  drive:{name:'Driving 8ths',f:(st,b)=>{const bt=Math.floor(st/4),off=st%4;const r=[];if(off%2===0){r.push('k','h')}if(off===0&&bt%2===1){r.splice(r.indexOf('k'),1);r.push('s')}return r}},
+  stomp:{name:'Industrial stomp',f:(st,b)=>{const bt=Math.floor(st/4),off=st%4;const r=[];if(off===0||off===3&&bt%2===0)r.push('k');if(off===0&&bt%2===1)r.push('s');r.push(off%2===0?'h':'');return r.filter(Boolean)}}
+};
+function applyPreset(key){
+  const P=PRESETS[key];if(!P)return;const T=totalSteps(),per=4*S.seq.beats,out=[];
+  for(let st=0;st<T;st++)for(const d of P.f(st%per,S.seq.beats))out.push({step:st,d});
+  if(S.seq.crash)out.push({step:0,d:'c'});
+  S.seq.drums=out;
+}
+let noiseBuf=null;
+function noise(){if(!noiseBuf){const n=Math.floor(ac.sampleRate*1.6);noiseBuf=ac.createBuffer(1,n,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}return noiseBuf}
+function drumSound(ctx,d,t,dest){
+  const env=(g,v,dec)=>{g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dec)};
+  if(d==='k'){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);env(g,1.1,.42);o.connect(g);g.connect(dest);o.start(t);o.stop(t+.45);return}
+  const spec={s:['bandpass',1800,.75,.2],h:['highpass',7500,.32,.05],o:['highpass',6500,.3,.32],c:['highpass',4200,.4,1.4]}[d];if(!spec)return;
+  const src=ctx.createBufferSource();src.buffer=noise();const f=ctx.createBiquadFilter();f.type=spec[0];f.frequency.value=spec[1];const g=ctx.createGain();env(g,spec[2],spec[3]);
+  src.connect(f);f.connect(g);g.connect(dest);src.start(t);src.stop(t+spec[3]+.05);
+  if(d==='s'){const o=ctx.createOscillator(),g2=ctx.createGain();o.frequency.value=190;env(g2,.45,.1);o.connect(g2);g2.connect(dest);o.start(t);o.stop(t+.12)}
+}
+function drumsDest(ctx,out){const g=ctx.createGain();g.gain.value=.75;g.connect(out);return g}
+/* bass from guitar */
+function bassFromGuitar(){
+  const gt=laneTun('guitar'),bt=laneTun('bass'),T=totalSteps(),BF=INSTR.bass.frets;
+  const by={};for(const n of S.seq.notes.guitar){if(n.step>=T||n.s>=gt.length)continue;const m=gt[n.s]+n.f;if(!by[n.step]||m<by[n.step].m)by[n.step]={m,n}}
+  const out=[];let prev=null;
+  for(const st of Object.keys(by).map(Number).sort((a,b)=>a-b)){
+    let m=by[st].m-12;const lo=Math.min(...bt);while(m<lo)m+=12;
+    let best=null;bt.forEach((o,s)=>{const f=m-o;if(f<0||f>BF)return;const cost=prev===null?f:Math.abs(f-prev)+f*.15;if(!best||cost<best.cost)best={s,f,cost}});
+    if(!best)continue;prev=best.f;const g=by[st].n;
+    out.push({step:st,s:best.s,f:best.f,len:g.len,pm:!!g.pm,acc:!!g.acc});
+  }
+  // trim overlaps on the same string
+  out.sort((a,b)=>a.step-b.step);for(let i=0;i<out.length;i++){const nx=out.slice(i+1).find(x=>x.s===out[i].s);if(nx&&out[i].step+out[i].len>nx.step)out[i].len=nx.step-out[i].step}
+  S.seq.notes.bass=out;return out.length;
+}
+/* offline render to WAV */
+async function renderWav(reps){
+  if(!audio())return null;
+  const sr=44100,sd=stepDur(),T=totalSteps(),dur=T*sd*reps+2;
+  const ctx=new OfflineAudioContext(2,Math.ceil(sr*dur),sr);
+  const out=ctx.createGain();out.gain.value=.7;out.connect(ctx.destination);
+  const dest={guitar:chain('guitar',ctx,out),bass:(()=>{const g=ctx.createGain();g.gain.value=.9;g.connect(out);return g})(),drums:drumsDest(ctx,out)};
+  for(let r=0;r<reps;r++)for(let st=0;st<T;st++){const t=.05+(r*T+st)*sd;
+    for(const l of ['guitar','bass']){if(S.seq.mute[l])continue;const tu=laneTun(l);
+      for(const n of S.seq.notes[l])if(n.step===st&&n.s<tu.length)seqNoteSound(l,tu[n.s]+n.f,t,Math.min(n.len,T-st)*sd,n.pm,n.acc,dest[l],ctx)}
+    if(!S.seq.mute.drums)for(const h of S.seq.drums)if(h.step===st&&(h.d!=='c'||r===0||S.seq.crashEvery))drumSound(ctx,h.d,t,dest.drums)}
+  const buf=await ctx.startRendering();
+  const L=buf.getChannelData(0),R=buf.getChannelData(1);let peak=0;for(let i=0;i<L.length;i++)peak=Math.max(peak,Math.abs(L[i]),Math.abs(R[i]));
+  const k=peak>0?.89/peak:1,n=L.length,wav=new DataView(new ArrayBuffer(44+n*4));
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)wav.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,'RIFF');wav.setUint32(4,36+n*4,true);ws(8,'WAVE');ws(12,'fmt ');wav.setUint32(16,16,true);wav.setUint16(20,1,true);wav.setUint16(22,2,true);
+  wav.setUint32(24,sr,true);wav.setUint32(28,sr*4,true);wav.setUint16(32,4,true);wav.setUint16(34,16,true);ws(36,'data');wav.setUint32(40,n*4,true);
+  for(let i=0,o=44;i<n;i++,o+=4){wav.setInt16(o,Math.max(-1,Math.min(1,L[i]*k))*32767,true);wav.setInt16(o+2,Math.max(-1,Math.min(1,R[i]*k))*32767,true)}
+  return new Uint8Array(wav.buffer);
+}
+function renderWavInfo(){const s=stepDur()*totalSteps()*S.exp.reps;$('xwavinfo').textContent=`About ${Math.round(s)} seconds (${S.exp.reps}× your ${S.seq.bars}-bar riff at ${S.seq.bpm} BPM).`}
+$('xreps').addEventListener('change',e=>{S.exp.reps=+e.target.value;render()});
+$('xwav').addEventListener('click',async()=>{
+  const any=['guitar','bass'].some(l=>!S.seq.mute[l]&&S.seq.notes[l].length)||(!S.seq.mute.drums&&S.seq.drums.length);
+  if(!any){$('xmsg').textContent='Nothing to render yet: the riff is empty (or every lane is muted).';return}
+  $('xwav').disabled=true;$('xmsg').textContent='Rendering…';
+  try{const bytes=await renderWav(S.exp.reps);if(bytes)download(bytes,fileBase()+'.wav','audio/wav')}catch(e){$('xmsg').textContent='Rendering failed in this browser.'}
+  $('xwav').disabled=false;
+});
 
 /* tabs */
 function setView(){S.view=location.hash==='#sequencer'?'seq':'fret';if(S.view!=='seq')seqStop();render()}
