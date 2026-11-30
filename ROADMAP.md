@@ -10,10 +10,14 @@ Instrument and tuning, click frets, note names, MIDI numbers, chord name, keyboa
 - [x] **Chord shapes.** Pick a chord (open chords, movable E-shape and A-shape barres, power chords) and have it placed on the neck as a starting point, then click to modify it. Save your own variants (e.g. a G with the B string at fret 3 added) under your own names. Shapes keep their frets in E♭ tuning (names update) and adjust the low string in drop tunings.
 - [x] **Piano to neck.** Click a key to see every place on the neck that plays that pitch, then click one to select it. The first step toward going from notation to guitar.
 
-## Phase 2: Riff sequencer
+## Phase 2: Riff sequencer (first version done)
 Tab-style grid (strings × time steps), tempo, time signature, note lengths, accents, looped playback.
 
 Lives in the same page as a second view (Fretboard / Sequencer tabs), sharing the neck, tuning, chord shapes and sound, so nothing is built twice.
+
+Done: Fretboard / Sequencer tabs; guitar and bass lanes; 16th-note grid, 1–8 bars, 3–7 beats per bar, tempo; step entry from the neck, power modes and chord shapes, or type frets into the grid; note lengths, palm mute and accent per note; loop, click track, lane mute; riff code to copy and load.
+
+Still to come: triplet/swing grid, copy and paste of bars, undo.
 
 - **Palm muting** belongs here, as a per-note articulation. In the browser it's previewed with a shorter decay and a darker tone. MIDI has no standard palm-mute message, so on export it becomes whatever the chosen guitar plugin expects (usually a keyswitch note or a velocity range), set per plugin.
 

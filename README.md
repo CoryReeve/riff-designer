@@ -16,6 +16,7 @@ It runs entirely in the browser: no install, no server, no account. Open `index.
 - **Chord shapes** (guitar): pick a root and type to get open and barre (E-shape, A-shape) voicings placed on the neck, then click frets to change them. Save your own versions under **My shapes**. Shapes can be named by how they're fingered (a G shape in E♭ tuning sounds G♭) or moved to concert pitch, and the low string is adjusted in drop tunings.
 - **Piano to neck**: click a key to see every place on the neck that plays that pitch, then click one to use it.
 - **Copy notes** as plain text.
+- **Sequencer tab**: a tab-style riff grid with guitar and bass lanes. Place notes from the neck (single notes, power chords or chord shapes) at a cursor that steps forward, or type frets into the grid. Note lengths, palm mute and accent per note; tempo, beats per bar, 1–8 bars, loop, click track and lane mute. Copy a riff as code to keep it, and paste it back to load it.
 - Settings and the last selection are remembered in your browser.
 
 ## Using it
