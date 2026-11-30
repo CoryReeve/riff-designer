@@ -425,8 +425,13 @@ function render(){
 /* ---------- audio: Karplus-Strong pluck ---------- */
 let ac=null,master=null,cache={};
 function audio(){
-  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination)}
-  if(ac.state==='suspended')ac.resume();return ac;
+  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    /* iPhone: let sound play even with the ring/silent switch on */
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    try{const el=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=');el.loop=false;el.play().catch(()=>{})}catch(e){}
+    ac=new C();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination);
+    try{const b=ac.createBuffer(1,1,ac.sampleRate),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}}
+  if(ac.state!=='running')ac.resume().catch(()=>{});return ac;
 }
 function pluck(m,ins=S.instr){
   const key=ins+m;if(cache[key])return cache[key];
