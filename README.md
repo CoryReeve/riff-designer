@@ -1,0 +1,29 @@
+# Riff Designer
+
+A single-page browser tool for getting guitar and bass ideas into a DAW (Reaper, GarageBand) and into AI music tools like Suno.
+
+It runs entirely in the browser: no install, no server, no account. Open `index.html` and play.
+
+## What it does today (Phase 1: Fret to MIDI)
+
+- **Guitar or bass**, with tuning presets: Standard, Half-step down (E♭), Drop D and Drop D♭ for guitar; Standard and Half-step down for bass. Nudge any string up or down for a custom tuning.
+- **Click frets** to build a note or chord, one note per string like a real hand.
+- **Power chord modes**: root-5 or root-5-8, stamped from the string you click. Works in drop tunings.
+- **Readout**: chord name (with alternates and slash bass), each note with octave, MIDI number, interval and frequency, listed highest first the way they stack in a piano roll.
+- **Keyboard** with the selected keys lit, C markers with MIDI numbers, and Middle C (MIDI 60) marked.
+- **Octave numbering switch**: C4 = 60 (scientific, Reaper's default) or C3 = 60 (GarageBand, Logic). MIDI numbers are the same either way.
+- **Sound**: a plucked-string synth, clean or with drive. Strum with Space, clear with Esc.
+- **Copy notes** as plain text.
+- Settings and the last selection are remembered in your browser.
+
+## Using it
+
+Download or clone the repo and open `index.html` in a current browser (Chrome, Firefox, Edge, Safari). Click a fret. That's it.
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md). The short version: a riff sequencer, MIDI export, audio rendering for Suno, song structure, and eventually playing ideas in from a guitar or mic.
+
+## Status
+
+Early and actively changing. Built by Cory Reeve with Claude.

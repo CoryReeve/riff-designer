@@ -1,0 +1,34 @@
+# Roadmap
+
+Each phase ships as a working version of the same page.
+
+## Phase 1: Fretboard reference (done)
+Instrument and tuning, click frets, note names, MIDI numbers, chord name, keyboard, sound.
+
+### Phase 1 follow-ups
+- [x] **Middle C marked on the keyboard** (MIDI 60).
+- [ ] **Chord shapes.** Pick a chord (open chords, movable E-shape and A-shape barres, power chords) and have it placed on the neck as a starting point, then click to modify it. Save your own variants (e.g. a G with the B string at fret 3 added) under your own names. Shapes keep their frets in E♭ tuning (names update) and adjust the low string in drop tunings.
+- [ ] **Piano to neck.** Click a key to see every place on the neck that plays that pitch, then click one to select it. The first step toward going from notation to guitar.
+
+## Phase 2: Riff sequencer
+Tab-style grid (strings × time steps), tempo, time signature, note lengths, accents, looped playback.
+
+- **Palm muting** belongs here, as a per-note articulation. In the browser it's previewed with a shorter decay and a darker tone. MIDI has no standard palm-mute message, so on export it becomes whatever the chosen guitar plugin expects (usually a keyswitch note or a velocity range), set per plugin.
+
+## Phase 3: Export
+- `.mid` file per part (guitar and bass as separate named tracks, tempo included).
+- Live MIDI out to a DAW through Web MIDI (Chrome).
+
+## Phase 4: Render for Suno
+- "Bass follows guitar": a root-note bass line generated from the riff, then editable.
+- A basic drum pattern.
+- WAV export to upload as an audio seed.
+
+## Phase 5: Song structure
+Arrange saved riffs into sections (intro, verse, chorus, bridge), export the whole song, and get a summary of key, BPM, tuning and section map.
+
+## Phase 6: Play it in (optional)
+Record from a mic or audio interface and convert to notes in the browser (e.g. Spotify's Basic Pitch model), then clean up in the grid.
+
+## Later or separate: sheet music to guitar
+Enter or import notation (e.g. MusicXML) and get playable positions on the neck, with a sensible fingering chosen automatically. Big enough that it may become its own tool sharing this one's fretboard code.
