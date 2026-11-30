@@ -110,7 +110,8 @@ kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:
 .tabs a:focus-visible{outline:3px solid var(--red2);outline-offset:-3px}
 .num{font:inherit;font-size:16px;width:88px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#splay{background:var(--red);border-color:var(--red);color:#fff}
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#splay{min-width:104px;background:var(--red);border-color:var(--red);color:#fff}
 #splay[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .seqwrap{position:relative;overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px;--cw:30px}
 .seqgrid{display:grid;width:max-content;grid-auto-rows:30px;outline:none}
@@ -180,23 +181,27 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
 
 
 <section class="band" style="padding-top:4px" data-view="seq">
-  <div class="card">
-    <div class="controls" style="margin-top:0">
-      <button class="primary" id="splay" aria-pressed="false" style="min-width:110px">▶ Play</button>
-      <div class="ctl"><span>Tempo (BPM)</span><input id="sbpm" type="number" min="40" max="260" inputmode="numeric" class="num"></div>
-      <div class="ctl"><span>Beats per bar</span><select id="sbeats"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
-      <div class="ctl"><span>Bars</span><select id="sbars"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
-      <div class="checks"><label><input type="checkbox" id="sloop"> Loop</label><label><input type="checkbox" id="sclick"> Click track</label></div>
+  <div class="card seqcard">
+    <div class="tbar">
+      <button class="primary" id="splay" aria-pressed="false">▶ Play</button>
+      <div class="seg"><button id="sback" title="Move the cursor back">◀ Back</button><button id="srest" title="Leave a rest and move on">Rest ▶</button><button id="sdel">Delete</button></div>
     </div>
+    <p class="note" id="sstat" style="margin:8px 0 0"></p>
+    <div class="seqwrap" id="seqwrap"><div class="seqgrid" id="seqgrid" tabindex="0" aria-label="Riff grid. Type a fret number, arrows to move, Delete to remove."></div><div class="playhead" id="playhead"></div></div>
     <div class="controls">
       <div class="ctl"><span>Note length</span><div class="seg" id="slen"><button data-v="1">1/16</button><button data-v="2">1/8</button><button data-v="4">1/4</button><button data-v="8">1/2</button><button data-v="16">Whole</button></div></div>
       <div class="ctl"><span>Feel</span><div class="seg"><button id="spm" aria-pressed="false" title="Palm mute">Palm mute</button><button id="sacc" aria-pressed="false" title="Accent">Accent</button></div></div>
       <div class="ctl"><span>Fret</span><input id="sfret" type="number" min="0" max="24" inputmode="numeric" class="num" aria-label="Fret for selected cell"></div>
-      <div class="ctl"><span>Cursor</span><div class="seg"><button id="sback" title="Back">◀ Back</button><button id="srest" title="Leave a rest and move on">Rest ▶</button><button id="sdel">Delete</button></div></div>
       <div class="checks"><label><input type="checkbox" id="sadv"> Move on after each entry</label></div>
     </div>
-    <p class="note" id="sstat" style="margin-top:12px"></p>
-    <div class="seqwrap" id="seqwrap"><div class="seqgrid" id="seqgrid" tabindex="0" aria-label="Riff grid. Type a fret number, arrows to move, Delete to remove."></div><div class="playhead" id="playhead"></div></div>
+    <details class="fold sm" data-fold="riffset" open><summary>Tempo and length</summary>
+      <div class="controls" style="margin-top:4px">
+        <div class="ctl"><span>Tempo (BPM)</span><input id="sbpm" type="number" min="40" max="260" inputmode="numeric" class="num"></div>
+        <div class="ctl"><span>Beats per bar</span><select id="sbeats"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+        <div class="ctl"><span>Bars</span><select id="sbars"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+        <div class="checks"><label><input type="checkbox" id="sloop"> Loop</label><label><input type="checkbox" id="sclick"> Click track</label></div>
+      </div>
+    </details>
     <details class="fold sm" data-fold="save"><summary>Save or load this riff</summary>
       <p class="note">Your riff is kept in this browser. To keep a copy elsewhere (or move it to another device), copy the riff code and paste it into a note; paste it back here to load it.</p>
       <textarea id="scode" rows="3" aria-label="Riff code"></textarea>
