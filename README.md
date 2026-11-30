@@ -13,6 +13,8 @@ It runs entirely in the browser: no install, no server, no account. Open `index.
 - **Keyboard** with the selected keys lit, C markers with MIDI numbers, and Middle C (MIDI 60) marked.
 - **Octave numbering switch**: C4 = 60 (scientific, Reaper's default) or C3 = 60 (GarageBand, Logic). MIDI numbers are the same either way.
 - **Sound**: a plucked-string synth, clean or with drive. Strum with Space, clear with Esc.
+- **Chord shapes** (guitar): pick a root and type to get open and barre (E-shape, A-shape) voicings placed on the neck, then click frets to change them. Save your own versions under **My shapes**. Shapes can be named by how they're fingered (a G shape in E♭ tuning sounds G♭) or moved to concert pitch, and the low string is adjusted in drop tunings.
+- **Piano to neck**: click a key to see every place on the neck that plays that pitch, then click one to use it.
 - **Copy notes** as plain text.
 - Settings and the last selection are remembered in your browser.
 
@@ -23,6 +25,10 @@ Download or clone the repo and open `index.html` in a current browser (Chrome, F
 ## Roadmap
 
 See [ROADMAP.md](ROADMAP.md). The short version: a riff sequencer, MIDI export, audio rendering for Suno, song structure, and eventually playing ideas in from a guitar or mic.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ## Status
 

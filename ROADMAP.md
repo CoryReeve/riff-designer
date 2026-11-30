@@ -7,8 +7,8 @@ Instrument and tuning, click frets, note names, MIDI numbers, chord name, keyboa
 
 ### Phase 1 follow-ups
 - [x] **Middle C marked on the keyboard** (MIDI 60).
-- [ ] **Chord shapes.** Pick a chord (open chords, movable E-shape and A-shape barres, power chords) and have it placed on the neck as a starting point, then click to modify it. Save your own variants (e.g. a G with the B string at fret 3 added) under your own names. Shapes keep their frets in E♭ tuning (names update) and adjust the low string in drop tunings.
-- [ ] **Piano to neck.** Click a key to see every place on the neck that plays that pitch, then click one to select it. The first step toward going from notation to guitar.
+- [x] **Chord shapes.** Pick a chord (open chords, movable E-shape and A-shape barres, power chords) and have it placed on the neck as a starting point, then click to modify it. Save your own variants (e.g. a G with the B string at fret 3 added) under your own names. Shapes keep their frets in E♭ tuning (names update) and adjust the low string in drop tunings.
+- [x] **Piano to neck.** Click a key to see every place on the neck that plays that pitch, then click one to select it. The first step toward going from notation to guitar.
 
 ## Phase 2: Riff sequencer
 Tab-style grid (strings × time steps), tempo, time signature, note lengths, accents, looped playback.

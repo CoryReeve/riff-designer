@@ -86,6 +86,23 @@ td.note{font:700 19px "Barlow Condensed"}
 .help{color:var(--mute);font-size:14px;margin:0}
 .help b{color:var(--ink)}
 kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--panel)}
+/* chord shapes + piano pick */
+.voicings{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.voicings button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 12px;line-height:1.2}
+.voicings small,.chip small{color:var(--mute);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.mine{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mine>span{font-size:13px;color:var(--mute);font-weight:600;margin-right:4px}
+.chip{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.chip button{border:0;border-radius:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.2;padding:4px 12px}
+.chip button.x{border-left:1px solid var(--line);color:var(--mute);padding:0 12px}
+#saveform{display:flex;gap:8px;flex-wrap:wrap}
+#savename{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:min(260px,100%)}
+.cell.pick .dot{border:3px solid #2a6fdb;background:#2a6fdb66;color:#fff}
+.cell.open.pick .dot{color:var(--ink)}
+.wk,.bk{cursor:pointer}
+.wk.pk,.bk.pk{box-shadow:inset 0 0 0 3px #2a6fdb}
+.wk.pk:not(.on){background:light-dark(#dbe7fb,#c9d9f5)}.bk.pk:not(.on){background:#2a6fdb}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}td{padding:6px 5px}th{padding:6px 5px}}
 @media(prefers-reduced-motion:no-preference){.cell .dot{transition:background .12s,transform .12s}.cell.on .dot{animation:pop .16s ease-out}@keyframes pop{from{transform:scale(.6)}}}
@@ -114,6 +131,21 @@ kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:
   <div class="neckwrap"><div class="neck" id="neck"></div></div>
 </section>
 
+<section class="band" style="padding-top:4px" id="shapesBand">
+  <div class="card">
+    <h2>Chord shapes</h2>
+    <div class="controls" style="margin-top:0">
+      <div class="ctl"><span>Root</span><select id="croot" aria-label="Chord root"></select></div>
+      <div class="ctl"><span>Type</span><select id="ctype" aria-label="Chord type"></select></div>
+      <div class="ctl"><span>Name shapes by</span><select id="cpitch" aria-label="Name shapes by"><option value="shape">How they're fingered</option><option value="concert">Concert pitch</option></select></div>
+    </div>
+    <div class="voicings" id="voicings"></div>
+    <p class="note" id="shapenote"></p>
+    <div class="mine"><span>My shapes</span><div class="btns" id="mylist"></div>
+      <form id="saveform"><input id="savename" placeholder="Name it, e.g. G (full)" maxlength="30" aria-label="Shape name"><button type="submit">Save current</button></form></div>
+  </div>
+</section>
+
 <section class="band" style="padding-top:4px">
   <div class="grid">
     <div class="card">
@@ -136,11 +168,12 @@ kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:
 
 <section class="band" style="padding-top:4px">
   <h2>Keyboard</h2>
+  <p class="note" id="kbmsg" style="margin:-4px 0 10px">Click a key to find every place on the neck that plays it.</p>
   <div class="kbwrap" id="kbwrap"><div class="kb" id="kb"></div></div>
 </section>
 
 <footer class="band" style="padding-top:0">
-  <p class="help"><b>Tips:</b> click a fret again to remove it; one note per string, like a real hand. The small ▲▼ beside each string retune it (the tuning becomes Custom). Power modes stamp the shape from the string you click toward the higher strings, and work in drop tunings too. Octave numbering only changes the labels; MIDI numbers are the same in every DAW.</p>
+  <p class="help"><b>Tips:</b> click a fret again to remove it; one note per string, like a real hand. The small ▲▼ beside each string retune it (the tuning becomes Custom). Power modes stamp the shape from the string you click toward the higher strings, and work in drop tunings too. Octave numbering only changes the labels; MIDI numbers are the same in every DAW. Pick a chord shape to start from, then click frets to change it, and save your own versions under My shapes. Click a piano key to see where that note lives on the neck, then click one of the blue spots to use it.</p>
 </footer>
 
 <script>
@@ -161,12 +194,25 @@ const CHORDS=[['5',[0,7]],['',[0,4,7]],['m',[0,3,7]],['sus4',[0,5,7]],['sus2',[0
  ['7',[0,4,7,10]],['maj7',[0,4,7,11]],['m7',[0,3,7,10]],['6',[0,4,7,9]],['m6',[0,3,7,9]],['add9',[0,2,4,7]],['m(add9)',[0,2,3,7]],
  ['7sus4',[0,5,7,10]],['m7♭5',[0,3,6,10]],['dim7',[0,3,6,9]],['m(maj7)',[0,3,7,11]],['9',[0,2,4,7,10]],['maj9',[0,2,4,7,11]],['m9',[0,2,3,7,10]],
  ['5(add♭9)',[0,1,7]],['5(♭5)',[0,6]]];
+const STD=[40,45,50,55,59,64];
+const TYPES=[['','major'],['m','minor'],['7','7'],['m7','m7'],['maj7','maj7'],['sus2','sus2'],['sus4','sus4'],['add9','add9']];
+const X=null;
+const OPEN=[[0,'',[X,3,2,0,1,0]],[0,'add9',[X,3,2,0,3,0]],[0,'7',[X,3,2,3,1,0]],[0,'maj7',[X,3,2,0,0,0]],
+ [2,'',[X,X,0,2,3,2]],[2,'m',[X,X,0,2,3,1]],[2,'7',[X,X,0,2,1,2]],[2,'m7',[X,X,0,2,1,1]],[2,'maj7',[X,X,0,2,2,2]],[2,'sus2',[X,X,0,2,3,0]],[2,'sus4',[X,X,0,2,3,3]],
+ [4,'',[0,2,2,1,0,0]],[4,'m',[0,2,2,0,0,0]],[4,'7',[0,2,0,1,0,0]],[4,'m7',[0,2,2,0,3,0]],[4,'sus4',[0,2,2,2,0,0]],
+ [5,'maj7',[X,X,3,2,1,0]],
+ [7,'',[3,2,0,0,0,3]],[7,'',[3,2,0,0,3,3],'Open, fuller'],[7,'7',[3,2,0,0,0,1]],
+ [9,'',[X,0,2,2,2,0]],[9,'m',[X,0,2,2,1,0]],[9,'7',[X,0,2,0,2,0]],[9,'m7',[X,0,2,0,1,0]],[9,'maj7',[X,0,2,1,2,0]],[9,'sus2',[X,0,2,2,0,0]],[9,'sus4',[X,0,2,2,3,0]],
+ [11,'7',[X,2,1,2,0,2]]];
+const MOV=[['','E',[0,2,2,1,0,0]],['m','E',[0,2,2,0,0,0]],['7','E',[0,2,0,1,0,0]],['m7','E',[0,2,0,0,0,0]],['maj7','E',[0,X,1,1,0,X]],['sus4','E',[0,2,2,2,0,0]],
+ ['','A',[X,0,2,2,2,0]],['m','A',[X,0,2,2,1,0]],['7','A',[X,0,2,0,2,0]],['m7','A',[X,0,2,0,1,0]],['maj7','A',[X,0,2,1,2,0]],['sus2','A',[X,0,2,2,0,0]],['sus4','A',[X,0,2,2,3,0]],['add9','A',[X,0,2,4,2,0]]];
+let pick=null;
 const IVL=['R','♭2','2','♭3','3','4','♭5','5','♯5','6','♭7','7'];
 const DYAD=['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','perfect 4th','tritone','perfect 5th','minor 6th','major 6th','minor 7th','major 7th'];
 const $=id=>document.getElementById(id);
 
 let S={instr:'guitar',tun:{guitar:INSTR.guitar.tunings[0].notes.slice(),bass:INSTR.bass.tunings[0].notes.slice()},
-  tid:{guitar:'std',bass:'std'},mode:'single',acc:'auto',oct:'sci',tone:'clean',sound:true,labels:false,ghost:true,sel:{guitar:[],bass:[]}};
+  tid:{guitar:'std',bass:'std'},mode:'single',acc:'auto',oct:'sci',tone:'clean',sound:true,labels:false,ghost:true,sel:{guitar:[],bass:[]},croot:7,ctype:'',cpitch:'shape',mine:[]};
 try{const s=JSON.parse(localStorage.getItem('fret2midi')||'null');if(s&&s.tun)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('fret2midi',JSON.stringify(S))}catch(e){}};
 
@@ -223,11 +269,11 @@ function renderNeck(){
     const g=S.instr==='bass'?3+(n-1-i)*0.3:1.2+(n-1-i)*0.35;
     h+=`<div class="tun"><button data-tune="${i}" data-d="-1" aria-label="Tune ${strLabel(i)} down">▼</button><b>${full(t[i])}</b><button data-tune="${i}" data-d="1" aria-label="Tune ${strLabel(i)} up">▲</button></div>`;
     for(let f=0;f<=F;f++){
-      const m=t[i]+f,on=a[i]===f,ghost=!on&&S.ghost&&sel_m.has(m);
+      const m=t[i]+f,on=a[i]===f,pk=pick===m&&!on,ghost=!on&&!pk&&S.ghost&&sel_m.has(m);
       const h2=n/2,single=[3,5,7,9,15,17,19,21].includes(f)&&i===h2-1,dbl=(f===12||f===24)&&(i===h2||i===h2-2);
       const inlay=single||dbl?'<span class="inlay" style="top:-6px"></span>':'';
-      const txt=on||ghost||S.labels?nm(m):'';
-      h+=`<div class="cell${f===0?' open':''}${on?' on':''}${ghost?' ghost':''}${S.labels?' lbl':''}" style="--g:${g}px" tabindex="0" role="button" aria-pressed="${on}" aria-label="${strLabel(i)} fret ${f}, ${full(m)}" data-s="${i}" data-f="${f}">${inlay}<span class="dot">${txt}</span></div>`;
+      const txt=on||ghost||pk||S.labels?nm(m):'';
+      h+=`<div class="cell${f===0?' open':''}${on?' on':''}${ghost?' ghost':''}${pk?' pick':''}${S.labels?' lbl':''}" style="--g:${g}px" tabindex="0" role="button" aria-pressed="${on}" aria-label="${strLabel(i)} fret ${f}, ${full(m)}" data-s="${i}" data-f="${f}">${inlay}<span class="dot">${txt}</span></div>`;
     }
   }
   h+='<div></div>';for(let f=0;f<=F;f++)h+=`<div class="fnum">${f===0?'open':f}</div>`;
@@ -251,14 +297,48 @@ function renderKeys(){
   let h='',wi=0;
   for(let m=start;m<=end;m++){
     const black=[1,3,6,8,10].includes(pc(m));
-    if(!black){h+=`<div class="wk${on.has(m)?' on':''}${m===60?' mc':''}" title="${full(m)} · MIDI ${m}${m===60?' · Middle C':''}">${on.has(m)?`<span class="kl">${nm(m)}<br>${m}</span>`:''}${pc(m)===0?`<span class="cl">C${octOf(m)}·${m}${m===60?' · Middle C':''}</span>`:''}</div>`;wi++}
-    else h+=`<div class="bk${on.has(m)?' on':''}" style="left:${wi*29-10}px" title="${full(m)} · MIDI ${m}">${on.has(m)?`<span class="kl">${nm(m)}<br>${m}</span>`:''}</div>`;
+    if(!black){h+=`<div class="wk${on.has(m)?' on':''}${m===60?' mc':''}${m===pick?' pk':''}" data-m="${m}" title="${full(m)} · MIDI ${m}${m===60?' · Middle C':''}">${on.has(m)?`<span class="kl">${nm(m)}<br>${m}</span>`:''}${pc(m)===0?`<span class="cl">C${octOf(m)}·${m}${m===60?' · Middle C':''}</span>`:''}</div>`;wi++}
+    else h+=`<div class="bk${on.has(m)?' on':''}${m===pick?' pk':''}" data-m="${m}" style="left:${wi*29-10}px" title="${full(m)} · MIDI ${m}">${on.has(m)?`<span class="kl">${nm(m)}<br>${m}</span>`:''}</div>`;
   }
   $('kb').innerHTML=h;
   const first=$('kb').querySelector('.on'),w=$('kbwrap');if(first)w.scrollLeft=first.offsetLeft-w.clientWidth/2+15;
 }
 
-function render(){renderControls();renderNeck();renderReadout();renderKeys();save()}
+function stdVoicings(R,T){
+  const out=OPEN.filter(o=>o[0]===R&&o[1]===T).map(o=>({label:o[3]||'Open',f:o[2]}));
+  for(const [t,sh,f] of MOV){if(t!==T)continue;
+    const base=((R-(sh==='E'?4:9))%12+12)%12;
+    for(const f0 of [base,base+12]){const top=Math.max(...f.filter(v=>v!==X))+f0;
+      if(f0>=1&&top<=frets())out.push({label:sh+'-shape barre, fret '+f0,f:f.map(v=>v===X?X:v+f0)})}}
+  return out;
+}
+function toTuning(f){
+  const t=tuning(),off=t.map((m,i)=>m-STD[i]),k=off[1];
+  return f.map((v,i)=>{if(v===X)return X;const nf=v-(S.cpitch==='shape'?off[i]-k:off[i]);return nf<0||nf>frets()?X:nf});
+}
+const fstr=f=>f.map(v=>v===X?'x':v).join(f.some(v=>v!==X&&v>9)?'-':'');
+function renderShapes(){
+  $('shapesBand').style.display=S.instr==='guitar'?'':'none';
+  if(S.instr!=='guitar')return;
+  const N=useFlats()?FLAT:SHARP;
+  $('croot').innerHTML=N.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('croot').value=S.croot;
+  $('ctype').innerHTML=TYPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$('ctype').value=S.ctype;
+  $('cpitch').value=S.cpitch;
+  const vs=stdVoicings(S.croot,S.ctype).map(v=>({label:v.label,f:toTuning(v.f)}));
+  $('voicings').innerHTML=vs.length?vs.map((v,i)=>`<button data-v="${i}">${v.label}<small>${fstr(v.f)}</small></button>`).join(''):'<span class="note">No stock shape for that one yet. Build it on the neck and save it below.</span>';
+  $('voicings')._vs=vs;
+  const t=tuning(),off=t.map((m,i)=>m-STD[i]),k=off[1],drop=off[0]-k;
+  let n=[];
+  if(S.cpitch==='shape'&&k!==0)n.push(`In this tuning every shape sounds ${Math.abs(k)} half-step${Math.abs(k)>1?'s':''} ${k<0?'lower':'higher'}: a ${N[S.croot]} shape sounds as ${N[pc(S.croot+k)]}.`);
+  if(S.cpitch==='concert'&&k!==0)n.push(`Shapes are moved to sound at concert pitch in this tuning.`);
+  if(drop!==0)n.push(`The low string is adjusted for the drop tuning so each shape keeps its notes.`);
+  $('shapenote').textContent=n.join(' ');
+  const mine=S.mine.map((m,i)=>({...m,i})).filter(m=>m.instr===S.instr);
+  $('mylist').innerHTML=mine.length?mine.map(m=>`<span class="chip"><button data-my="${m.i}">${esc(m.name)}<small>${fstr(m.f)}</small></button><button class="x" data-del="${m.i}" aria-label="Delete ${esc(m.name)}">×</button></span>`).join(''):'<span class="note" style="margin:0">None saved yet.</span>';
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function applyFrets(f){const a=sel();for(let i=0;i<a.length;i++)a[i]=f[i]===undefined?null:f[i];pick=null;render();if(S.sound)play(lowToHigh(),.028)}
+function render(){renderControls();renderShapes();renderNeck();renderReadout();renderKeys();save()}
 
 /* ---------- audio: Karplus-Strong pluck ---------- */
 let ac=null,master=null,cache={};
@@ -297,6 +377,7 @@ const lowToHigh=()=>notes().sort((a,b)=>a.s-b.s).map(n=>n.m);
 /* ---------- interaction ---------- */
 function clickFret(s,f){
   const a=sel(),t=tuning();
+  if(pick!==null){const was=pick;pick=null;setKbMsg();if(t[s]+f===was){a[s]=f;if(S.sound){audio();play([was],0)}render();return}}
   if(S.mode==='single'){a[s]=a[s]===f?null:f;if(a[s]!==null&&S.sound){audio();play([t[s]+f],0)}}
   else{
     const want=Array(nStr()).fill(null);want[s]=f;const root=t[s]+f;
@@ -318,6 +399,28 @@ for(const id of ['instr','mode','acc','tone'])$(id).addEventListener('click',e=>
 $('tuning').addEventListener('change',e=>{const t=INSTR[S.instr].tunings.find(x=>x.id===e.target.value);if(t){S.tun[S.instr]=t.notes.slice();S.tid[S.instr]=t.id;cache={}}render()});
 $('oct').addEventListener('change',e=>{S.oct=e.target.value;render()});
 for(const id of ['sound','labels','ghost'])$(id).addEventListener('change',e=>{S[id]=e.target.checked;render()});
+function setKbMsg(txt){$('kbmsg').textContent=txt||'Click a key to find every place on the neck that plays it.'}
+$('kb').addEventListener('click',e=>{
+  const k=e.target.closest('[data-m]');if(!k)return;const m=+k.dataset.m;
+  if(pick===m){pick=null;setKbMsg();render();return}
+  pick=m;audio();play([m],0);
+  const t=tuning(),spots=[];t.forEach((o,i)=>{const f=m-o;if(f>=0&&f<=frets())spots.push(strLabel(i)+' fret '+f)});
+  setKbMsg(spots.length?`${full(m)} (MIDI ${m}) is in ${spots.length} place${spots.length>1?'s':''}: ${spots.join(', ')}. Click a blue spot on the neck to use it.`:`${full(m)} (MIDI ${m}) is out of range on this instrument.`);
+  render();
+});
+$('croot').addEventListener('change',e=>{S.croot=+e.target.value;render()});
+$('ctype').addEventListener('change',e=>{S.ctype=e.target.value;render()});
+$('cpitch').addEventListener('change',e=>{S.cpitch=e.target.value;render()});
+$('voicings').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)applyFrets($('voicings')._vs[+b.dataset.v].f)});
+$('mylist').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]');if(d){S.mine.splice(+d.dataset.del,1);render();return}
+  const b=e.target.closest('[data-my]');if(b)applyFrets(S.mine[+b.dataset.my].f.slice());
+});
+$('saveform').addEventListener('submit',e=>{e.preventDefault();
+  const f=sel().slice();if(f.every(v=>v===null||v===undefined)){$('msg').textContent='Select some frets first, then save.';return}
+  const name=$('savename').value.trim()||('Shape '+(S.mine.filter(m=>m.instr===S.instr).length+1));
+  S.mine.push({name,f,instr:S.instr});$('savename').value='';render();$('msg').textContent='Saved "'+name+'" to My shapes.';
+});
 $('strum').addEventListener('click',()=>play(lowToHigh(),.028));
 $('arp').addEventListener('click',()=>play(lowToHigh(),.38));
 $('clear').addEventListener('click',()=>{S.sel[S.instr]=[];render()});
@@ -331,7 +434,7 @@ $('copy').addEventListener('click',async()=>{
 document.addEventListener('keydown',e=>{
   if(e.target.closest('select,input,button,.cell'))return;
   if(e.key===' '){e.preventDefault();play(lowToHigh(),.028)}
-  if(e.key==='Escape'){S.sel[S.instr]=[];render()}
+  if(e.key==='Escape'){if(pick!==null){pick=null;setKbMsg();render();return}S.sel[S.instr]=[];render()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.closest('.cell')){S.sel[S.instr]=[];render()}});
 render();
