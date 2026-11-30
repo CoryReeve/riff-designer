@@ -103,6 +103,13 @@ kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:
 .wk,.bk{cursor:pointer}
 .wk.pk,.bk.pk{box-shadow:inset 0 0 0 3px #2a6fdb}
 .wk.pk:not(.on){background:light-dark(#dbe7fb,#c9d9f5)}.bk.pk:not(.on){background:#2a6fdb}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font:700 22px/1.1 "Barlow Condensed",sans-serif;width:max-content;max-width:100%}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"";flex:none;width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);margin:0 4px 0 2px}
+details.fold[open]>summary::before{transform:rotate(45deg);margin-top:-4px}
+details.fold.sm>summary{font:600 15px Barlow,sans-serif;color:var(--mute);min-height:40px;margin-top:6px}
+details.fold.card>summary{margin:-6px 0 4px}
+details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:2px;border-radius:4px}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}td{padding:6px 5px}th{padding:6px 5px}}
 @media(prefers-reduced-motion:no-preference){.cell .dot{transition:background .12s,transform .12s}.cell.on .dot{animation:pop .16s ease-out}@keyframes pop{from{transform:scale(.6)}}}
@@ -116,35 +123,25 @@ kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:
     <div class="ctl"><span>Instrument</span><div class="seg" id="instr"><button data-v="guitar">Guitar</button><button data-v="bass">Bass</button></div></div>
     <div class="ctl"><span>Tuning</span><select id="tuning" aria-label="Tuning"></select></div>
     <div class="ctl"><span>Click places</span><div class="seg" id="mode"><button data-v="single" title="One note per string">Note</button><button data-v="p5" title="Root + fifth">Power R-5</button><button data-v="p58" title="Root + fifth + octave">Power R-5-8</button></div></div>
+    <div class="ctl"><span>Tone</span><div class="seg" id="tone"><button data-v="clean">Clean</button><button data-v="drive">Drive</button></div></div>
+  </div>
+  <details class="fold sm" data-fold="opts"><summary>More options</summary>
+  <div class="controls" style="margin-top:6px">
     <div class="ctl"><span>Note names</span><div class="seg" id="acc"><button data-v="auto">Auto</button><button data-v="sharp">♯</button><button data-v="flat">♭</button></div></div>
     <div class="ctl"><span>Octave numbering</span><select id="oct" aria-label="Octave numbering"><option value="sci">C4 = 60 (Reaper default)</option><option value="yam">C3 = 60 (GarageBand, Logic)</option></select></div>
-    <div class="ctl"><span>Tone</span><div class="seg" id="tone"><button data-v="clean">Clean</button><button data-v="drive">Drive</button></div></div>
     <div class="checks">
       <label><input type="checkbox" id="sound"> Sound on click</label>
       <label><input type="checkbox" id="labels"> Names on neck</label>
       <label><input type="checkbox" id="ghost"> Same pitch elsewhere</label>
     </div>
   </div>
+  </details>
 </header>
 
 <section class="band" style="padding-top:0">
   <div class="neckwrap"><div class="neck" id="neck"></div></div>
 </section>
 
-<section class="band" style="padding-top:4px" id="shapesBand">
-  <div class="card">
-    <h2>Chord shapes</h2>
-    <div class="controls" style="margin-top:0">
-      <div class="ctl"><span>Root</span><select id="croot" aria-label="Chord root"></select></div>
-      <div class="ctl"><span>Type</span><select id="ctype" aria-label="Chord type"></select></div>
-      <div class="ctl"><span>Name shapes by</span><select id="cpitch" aria-label="Name shapes by"><option value="shape">How they're fingered</option><option value="concert">Concert pitch</option></select></div>
-    </div>
-    <div class="voicings" id="voicings"></div>
-    <p class="note" id="shapenote"></p>
-    <div class="mine"><span>My shapes</span><div class="btns" id="mylist"></div>
-      <form id="saveform"><input id="savename" placeholder="Name it, e.g. G (full)" maxlength="30" aria-label="Shape name"><button type="submit">Save current</button></form></div>
-  </div>
-</section>
 
 <section class="band" style="padding-top:4px">
   <div class="grid">
@@ -166,14 +163,31 @@ kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:
   </div>
 </section>
 
+
+
 <section class="band" style="padding-top:4px">
-  <h2>Keyboard</h2>
+  <details class="fold" data-fold="keys" open><summary>Keyboard</summary>
   <p class="note" id="kbmsg" style="margin:-4px 0 10px">Click a key to find every place on the neck that plays it.</p>
   <div class="kbwrap" id="kbwrap"><div class="kb" id="kb"></div></div>
+  </details>
+</section>
+
+<section class="band" style="padding-top:4px" id="shapesBand">
+  <details class="fold card" data-fold="shapes" open><summary>Chord shapes</summary>
+    <div class="controls" style="margin-top:0">
+      <div class="ctl"><span>Root</span><select id="croot" aria-label="Chord root"></select></div>
+      <div class="ctl"><span>Type</span><select id="ctype" aria-label="Chord type"></select></div>
+      <div class="ctl"><span>Name shapes by</span><select id="cpitch" aria-label="Name shapes by"><option value="shape">How they're fingered</option><option value="concert">Concert pitch</option></select></div>
+    </div>
+    <div class="voicings" id="voicings"></div>
+    <p class="note" id="shapenote"></p>
+    <div class="mine"><span>My shapes</span><div class="btns" id="mylist"></div>
+      <form id="saveform"><input id="savename" placeholder="Name it, e.g. G (full)" maxlength="30" aria-label="Shape name"><button type="submit">Save current</button></form></div>
+  </details>
 </section>
 
 <footer class="band" style="padding-top:0">
-  <p class="help"><b>Tips:</b> click a fret again to remove it; one note per string, like a real hand. The small ▲▼ beside each string retune it (the tuning becomes Custom). Power modes stamp the shape from the string you click toward the higher strings, and work in drop tunings too. Octave numbering only changes the labels; MIDI numbers are the same in every DAW. Pick a chord shape to start from, then click frets to change it, and save your own versions under My shapes. Click a piano key to see where that note lives on the neck, then click one of the blue spots to use it.</p>
+  <details class="fold sm" data-fold="tips"><summary>Tips</summary><p class="help">Click a fret again to remove it; one note per string, like a real hand. The small ▲▼ beside each string retune it (the tuning becomes Custom). Power modes stamp the shape from the string you click toward the higher strings, and work in drop tunings too. Octave numbering only changes the labels; MIDI numbers are the same in every DAW. Pick a chord shape to start from, then click frets to change it, and save your own versions under My shapes. Click a piano key to see where that note lives on the neck, then click one of the blue spots to use it.</p></details>
 </footer>
 
 <script>
@@ -212,7 +226,7 @@ const DYAD=['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','perfect 4t
 const $=id=>document.getElementById(id);
 
 let S={instr:'guitar',tun:{guitar:INSTR.guitar.tunings[0].notes.slice(),bass:INSTR.bass.tunings[0].notes.slice()},
-  tid:{guitar:'std',bass:'std'},mode:'single',acc:'auto',oct:'sci',tone:'clean',sound:true,labels:false,ghost:true,sel:{guitar:[],bass:[]},croot:7,ctype:'',cpitch:'shape',mine:[]};
+  tid:{guitar:'std',bass:'std'},mode:'single',acc:'auto',oct:'sci',tone:'clean',sound:true,labels:false,ghost:true,sel:{guitar:[],bass:[]},croot:7,ctype:'',cpitch:'shape',mine:[],folds:{}};
 try{const s=JSON.parse(localStorage.getItem('fret2midi')||'null');if(s&&s.tun)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('fret2midi',JSON.stringify(S))}catch(e){}};
 
@@ -437,6 +451,10 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(pick!==null){pick=null;setKbMsg();render();return}S.sel[S.instr]=[];render()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.closest('.cell')){S.sel[S.instr]=[];render()}});
+for(const d of document.querySelectorAll('details[data-fold]')){
+  const k=d.dataset.fold;if(k in S.folds)d.open=S.folds[k];
+  d.addEventListener('toggle',()=>{S.folds[k]=d.open;save();if(k==='keys'&&d.open)renderKeys()});
+}
 render();
 }
 </script>

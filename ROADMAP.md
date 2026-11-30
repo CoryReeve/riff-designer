@@ -13,6 +13,8 @@ Instrument and tuning, click frets, note names, MIDI numbers, chord name, keyboa
 ## Phase 2: Riff sequencer
 Tab-style grid (strings × time steps), tempo, time signature, note lengths, accents, looped playback.
 
+Lives in the same page as a second view (Fretboard / Sequencer tabs), sharing the neck, tuning, chord shapes and sound, so nothing is built twice.
+
 - **Palm muting** belongs here, as a per-note articulation. In the browser it's previewed with a shorter decay and a darker tone. MIDI has no standard palm-mute message, so on export it becomes whatever the chosen guitar plugin expects (usually a keyswitch note or a velocity range), set per plugin.
 
 ## Phase 3: Export
