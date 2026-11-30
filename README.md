@@ -18,6 +18,7 @@ It runs entirely in the browser: no install, no server, no account. Open `index.
 - **Copy notes** as plain text.
 - **Sequencer tab**: a tab-style riff grid with guitar and bass lanes. Place notes from the neck (single notes, power chords or chord shapes) at a cursor that steps forward, or type frets into the grid. Note lengths, palm mute and accent per note; tempo, beats per bar, 1–8 bars, loop, click track and lane mute. Copy a riff as code to keep it, and paste it back to load it.
 - **Export**: download a MIDI file (guitar + bass as separate named tracks, or either part alone) with tempo and time signature, ready for Reaper or GarageBand. Palm mute goes out as softer notes or as keyswitch notes for your guitar plugin. Live MIDI out sends notes straight to your DAW from Chrome or Edge. Riffs can be saved and opened as files.
+- **Riff library and Arrangement tab**: name and keep as many riffs as you like, then build a song from them in sections (Verse ×2, Chorus ×4…). Play the whole song, export it as MIDI or WAV, and copy a summary (tempo, estimated key, tuning, instruments, section-by-section feel) to paste into Suno.
 - **For Suno**: a drum lane with beat presets, a "From guitar" button that writes a bass line under your riff, and a WAV bounce of the whole thing (repeated as many times as you like) to upload as audio in Suno.
 - Settings and the last selection are remembered in your browser.
 

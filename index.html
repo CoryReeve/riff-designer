@@ -150,6 +150,22 @@ kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:
 .dc::after{display:none}
 .dh{width:14px;height:14px;border-radius:50%;background:var(--ink);box-shadow:inset 0 -2px 0 #0005}
 .dh.muted{opacity:.3}
+.rbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+#sclr{min-height:44px}
+#aplay{background:var(--red);border-color:var(--red);color:#fff;min-width:130px}
+#aplay[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#awav{background:var(--red);border-color:var(--red);color:#fff}
+.arows{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.arow{display:grid;grid-template-columns:28px minmax(110px,1.2fr) minmax(110px,1.2fr) 74px 64px auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.arow.playing{border-color:#2a6fdb;box-shadow:inset 4px 0 0 #2a6fdb}
+.anum{font:700 18px "Barlow Condensed";color:var(--mute);text-align:center}
+.alabel{font:inherit;font-size:16px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.arow select{min-height:40px}
+.abars{font-size:14px;color:var(--mute);white-space:nowrap}
+.aact{display:flex;gap:4px;justify-content:flex-end}
+.aact button{min-height:40px;padding:0 10px}
+.aact button:disabled{opacity:.35;cursor:default}
+@media(max-width:700px){.arow{grid-template-columns:24px minmax(0,1fr) 70px;grid-auto-rows:auto}.arow .ariff{grid-column:2}.arow .abars{grid-column:3}.arow .aact{grid-column:1/-1;justify-content:flex-start}}
 .playhead{position:absolute;top:0;bottom:0;width:30px;background:#2a6fdb33;border-left:2px solid #2a6fdb;pointer-events:none;display:none;z-index:4}
 textarea{width:100%;font:13px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font:700 22px/1.1 "Barlow Condensed",sans-serif;width:max-content;max-width:100%}
@@ -185,10 +201,10 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
     </div>
   </div>
   </details>
-  <nav class="tabs" aria-label="Views"><a href="#fretboard" data-tab="fret">Fretboard</a><a href="#sequencer" data-tab="seq">Sequencer</a></nav>
+  <nav class="tabs" aria-label="Views"><a href="#fretboard" data-tab="fret">Fretboard</a><a href="#sequencer" data-tab="seq">Sequencer</a><a href="#arrangement" data-tab="arr">Arrangement</a></nav>
 </header>
 
-<section class="band" style="padding-top:0">
+<section class="band" style="padding-top:0" data-view="fret seq">
   <p class="note" id="neckhint" style="margin:0 0 4px"></p>
   <div class="neckwrap"><div class="neck" id="neck"></div></div>
 </section>
@@ -196,9 +212,16 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
 
 <section class="band" style="padding-top:4px" data-view="seq">
   <div class="card seqcard">
+    <div class="rbar">
+      <div class="ctl"><span>Riff</span><select id="rsel" aria-label="Riff from your library"></select></div>
+      <div class="ctl"><span>Name</span><input id="rname" class="txt" maxlength="40" aria-label="Riff name"></div>
+      <div class="seg"><button id="rnew">New</button><button id="rdup">Duplicate</button><button id="rdel">Delete</button></div>
+    </div>
     <div class="tbar">
       <button class="primary" id="splay" aria-pressed="false">▶ Play</button>
       <div class="seg"><button id="sback" title="Move the cursor back">◀ Back</button><button id="srest" title="Leave a rest and move on">Rest ▶</button><button id="sdel">Delete</button></div>
+      <select id="sclr" aria-label="Clear part of the riff"><option value="">Clear…</option><option value="guitar">Clear guitar</option><option value="bass">Clear bass</option><option value="drums">Clear drums</option><option value="gb">Clear guitar + bass</option><option value="all">Clear everything</option></select>
+      <button id="sundo" hidden>Undo clear</button>
     </div>
     <p class="note" id="sstat" style="margin:8px 0 0"></p>
     <div class="seqwrap" id="seqwrap"><div class="seqgrid" id="seqgrid" tabindex="0" aria-label="Riff grid. Type a fret number, arrows to move, Delete to remove."></div><div class="playhead" id="playhead"></div></div>
@@ -238,11 +261,35 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
       <div class="msg" id="xmsg" role="status"></div>
     </details>
     <details class="fold sm" data-fold="save"><summary>Save or load this riff</summary>
-      <p class="note">Your riff is kept in this browser. To keep a copy elsewhere (or move it to another device), copy the riff code and paste it into a note; paste it back here to load it.</p>
+      <p class="note">Everything is kept in this browser. A project file holds all your riffs and the arrangement: download it to back up your work or move it to another device, and open it to bring it back. Riff code is for sharing just the riff on screen: copy it into a note, paste it back to load it into the current riff.</p>
       <textarea id="scode" rows="3" aria-label="Riff code"></textarea>
-      <div class="btns" style="margin-top:8px"><button id="scopy">Copy riff code</button><button id="sload">Load riff code</button><button id="sdl">Download riff file</button><label class="filebtn">Open riff file<input type="file" id="sfile" accept=".json,application/json"></label><button id="sclear">Clear riff</button></div>
+      <div class="btns" style="margin-top:8px"><button id="scopy">Copy riff code</button><button id="sload">Load riff code</button><button id="sdl">Download project file</button><label class="filebtn">Open file<input type="file" id="sfile" accept=".json,application/json"></label></div>
     </details>
     <div class="msg" id="smsg" role="status"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:4px" data-view="arr">
+  <div class="card">
+    <div class="controls" style="margin-top:0">
+      <div class="ctl"><span>Song name</span><input id="aname" class="txt" maxlength="60" aria-label="Song name"></div>
+      <div class="ctl"><span>Tempo (BPM)</span><input id="abpm" type="number" min="40" max="260" inputmode="numeric" class="num"></div>
+      <button class="primary" id="aplay" aria-pressed="false">▶ Play song</button>
+      <div class="checks"><label><input type="checkbox" id="aloop"> Loop song</label></div>
+    </div>
+    <p class="note" id="ainfo" style="margin-top:12px"></p>
+    <datalist id="secnames"><option>Intro</option><option>Verse</option><option>Pre-chorus</option><option>Chorus</option><option>Bridge</option><option>Breakdown</option><option>Solo</option><option>Interlude</option><option>Outro</option></datalist>
+    <div id="arows" class="arows"></div>
+    <div class="btns" style="margin-top:10px"><button id="aadd">+ Add section</button></div>
+    <p class="note">Tempo and tuning are the same for the whole song. Each section plays one riff from your library; edit a riff with its Edit riff button and the song picks up the change.</p>
+    <h2 style="margin-top:20px">Export the song</h2>
+    <div class="btns"><button id="amidi">MIDI file (all parts)</button><button id="awav" class="primary">WAV for Suno</button></div>
+    <details class="fold sm" data-fold="sum" open><summary>Summary for Suno</summary>
+      <p class="note">Tempo, estimated key, tuning, instruments and a section map with the feel of each riff, worked out from your notes. It rewrites itself when you change the song, so make any edits of your own just before you copy it.</p>
+      <textarea id="asum" rows="12" aria-label="Song summary"></textarea>
+      <div class="btns" style="margin-top:8px"><button id="acopy">Copy summary</button></div>
+    </details>
+    <div class="msg" id="amsg" role="status"></div>
   </div>
 </section>
 
@@ -275,7 +322,7 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
   </details>
 </section>
 
-<section class="band" style="padding-top:4px" id="shapesBand">
+<section class="band" style="padding-top:4px" id="shapesBand" data-view="fret seq">
   <details class="fold card" data-fold="shapes" open><summary>Chord shapes</summary>
     <div class="controls" style="margin-top:0">
       <div class="ctl"><span>Root</span><select id="croot" aria-label="Chord root"></select></div>
@@ -330,10 +377,11 @@ const $=id=>document.getElementById(id);
 
 let S={instr:'guitar',tun:{guitar:INSTR.guitar.tunings[0].notes.slice(),bass:INSTR.bass.tunings[0].notes.slice()},
   tid:{guitar:'std',bass:'std'},mode:'single',acc:'auto',oct:'sci',tone:'clean',sound:true,labels:false,ghost:true,sel:{guitar:[],bass:[]},croot:7,ctype:'',cpitch:'shape',mine:[],folds:{},view:'fret',
-  seq:{bpm:100,beats:4,bars:2,loop:true,click:false,len:1,pm:false,acc:false,adv:true,cur:0,str:0,notes:{guitar:[],bass:[]},mute:{guitar:false,bass:false,drums:false},drums:[],crash:true,crashEvery:false},
+  seq:{bpm:100,beats:4,bars:2,loop:true,click:false,len:1,pm:false,acc:false,adv:true,cur:0,str:0,notes:{guitar:[],bass:[]},mute:{guitar:false,bass:false,drums:false},drums:[],crash:true,crashEvery:false,rid:null},lib:[],song:null,
   exp:{name:'Riff',pmMode:'vel',ksPM:24,ksOpen:26,ch:{guitar:1,bass:2},local:true,reps:4}};
 try{const s=JSON.parse(localStorage.getItem('fret2midi')||'null');if(s&&s.tun){const d=S;S=Object.assign({},d,s);S.seq=Object.assign({},d.seq,s.seq||{});S.exp=Object.assign({},d.exp,s.exp||{})}}catch(e){}
-const save=()=>{try{localStorage.setItem('fret2midi',JSON.stringify(S))}catch(e){}};
+if(!Array.isArray(S.lib))S.lib=[];
+const save=()=>{if(typeof syncLib==='function')try{syncLib()}catch(e){}try{localStorage.setItem('fret2midi',JSON.stringify(S))}catch(e){}};
 
 const tuning=()=>S.tun[S.instr];
 const nStr=()=>tuning().length;
@@ -458,10 +506,11 @@ function renderShapes(){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function applyFrets(f){if(S.view==='seq'){pick=null;seqPlaceShape(f);return}const a=sel();for(let i=0;i<a.length;i++)a[i]=f[i]===undefined?null:f[i];pick=null;render();if(S.sound)play(lowToHigh(),.028)}
 function render(){
-  for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==S.view;
+  for(const el of document.querySelectorAll('[data-view]'))el.hidden=!el.dataset.view.split(' ').includes(S.view);
   for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',String(a.dataset.tab===S.view));
   $('neckhint').textContent=S.view==='seq'?'Click frets (or a chord shape) to place notes at the cursor in the '+(S.instr==='guitar'?'guitar':'bass')+' lane.':'';
-  renderControls();renderShapes();renderNeck();renderReadout();if(S.view==='seq'){renderSeq();renderExport()}else renderKeys();save()}
+  renderControls();renderShapes();renderNeck();renderReadout();
+  if(S.view==='seq'){renderRiffBar();renderSeq();renderExport()}else if(S.view==='arr')renderArr();else renderKeys();save()}
 
 /* ---------- audio: Karplus-Strong pluck ---------- */
 let ac=null,master=null,cache={};
@@ -575,8 +624,9 @@ $('copy').addEventListener('click',async()=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.target.closest('select,input,button,.cell,textarea'))return;
+  if(S.view==='arr'){if(e.key===' '){e.preventDefault();$('aplay').click()}if(e.key==='Escape')seqStop();return}
   if(S.view==='seq'){
-    if(e.key===' '){e.preventDefault();seqRun?seqStop():seqStart()}
+    if(e.key===' '){e.preventDefault();seqRun?seqStop():seqStart(null,S.seq.loop,'seq')}
     if(e.key==='Escape'){if(pick!==null){pick=null;setKbMsg();render();return}seqStop()}
     return}
   if(e.key===' '){e.preventDefault();play(lowToHigh(),.028)}
@@ -682,37 +732,41 @@ function seqNoteSound(l,m,t,dur,pm,acc,dest,X=ac){
 }
 
 function clickSound(t,strong){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=strong?1500:1000;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g);g.connect(master);o.start(t);o.stop(t+.05)}
-function seqStart(){
+function seqStart(plan,loop,mode='seq'){
   if(!audio())return;
+  if(!plan)plan=[{riff:S.seq,row:-1,first:true}];
   const dest={guitar:chain('guitar'),bass:chain('bass'),drums:drumsDest(ac,master)};
-  seqRun={dest,step:0,time:ac.currentTime+.08,queue:[],ending:null};
+  seqRun={dest,plan,loop:loop===undefined?S.seq.loop:loop,mode,i:0,step:0,time:ac.currentTime+.08,queue:[],ending:null};
   seqRun.timer=setInterval(seqSchedule,25);seqSchedule();requestAnimationFrame(seqFrame);
-  $('splay').textContent='■ Stop';$('splay').setAttribute('aria-pressed','true');
+  for(const id of ['splay','aplay']){$(id).textContent='■ Stop';$(id).setAttribute('aria-pressed','true')}
 }
 function seqStop(){
   if(!seqRun)return;midiPanic();clearInterval(seqRun.timer);
-  const d=seqRun.dest;seqRun=null;try{const now=ac.currentTime;for(const k in d){d[k].disconnect()}}catch(e){}
-  $('playhead').style.display='none';$('splay').textContent='▶ Play';$('splay').setAttribute('aria-pressed','false');
+  const d=seqRun.dest;seqRun=null;try{for(const k in d){const n=d[k];(Array.isArray(n)?n:[n]).forEach(x=>x.disconnect())}}catch(e){}
+  $('playhead').style.display='none';for(const el of document.querySelectorAll('.arow.playing'))el.classList.remove('playing');
+  $('splay').textContent='▶ Play';$('aplay').textContent='▶ Play song';for(const id of ['splay','aplay'])$(id).setAttribute('aria-pressed','false');
 }
 function seqSchedule(){
-  const r=seqRun;if(!r)return;const T=totalSteps(),sd=stepDur();
+  const r=seqRun;if(!r)return;const sd=stepDur();
   while(r.time<ac.currentTime+.12&&r.ending===null){
-    const st=r.step;
-    if(S.seq.click&&st%4===0)clickSound(r.time,st%(4*S.seq.beats)===0);
-    if(!S.seq.mute.drums)for(const h of S.seq.drums)if(h.step===st){drumSound(ac,h.d,r.time,r.dest.drums);if(midiOut){const dm=DRUMS.find(x=>x[0]===h.d);try{const now=performance.now(),at=now+Math.max(0,(r.time-ac.currentTime)*1000);midiOut.send([0x99,dm[2],100],at);midiOut.send([0x89,dm[2],0],at+80)}catch(e){}}}
+    const P=r.plan[r.i],rf=P.riff,T=rSteps(rf),st=r.step;
+    if(S.seq.click&&st%4===0)clickSound(r.time,st%(4*rf.beats)===0);
+    if(!S.seq.mute.drums)for(const h of rf.drums)if(h.step===st&&(h.d!=='c'||P.first)){drumSound(ac,h.d,r.time,r.dest.drums);if(midiOut){const dm=DRUMS.find(x=>x[0]===h.d);try{const at=performance.now()+Math.max(0,(r.time-ac.currentTime)*1000);midiOut.send([0x99,dm[2],100],at);midiOut.send([0x89,dm[2],0],at+80)}catch(e){}}}
     for(const l of ['guitar','bass']){if(S.seq.mute[l])continue;const t=laneTun(l);
-      for(const n of S.seq.notes[l])if(n.step===st&&n.s<t.length)seqNoteSound(l,t[n.s]+n.f,r.time,Math.min(n.len,T-st)*sd,n.pm,n.acc,r.dest[l])}
-    r.queue.push({st,t:r.time});r.time+=sd;r.step++;
-    if(r.step>=T){if(S.seq.loop)r.step=0;else r.ending=r.time}
+      for(const n of rf.notes[l])if(n.step===st&&n.s<t.length)seqNoteSound(l,t[n.s]+n.f,r.time,Math.min(n.len,T-st)*sd,n.pm,n.acc,r.dest[l])}
+    r.queue.push({st,i:r.i,t:r.time});r.time+=sd;r.step++;
+    if(r.step>=T){r.step=0;r.i++;if(r.i>=r.plan.length){if(r.loop)r.i=0;else r.ending=r.time}}
   }
   if(r.ending!==null&&ac.currentTime>r.ending+.05)seqStop();
 }
 function seqFrame(){
   const r=seqRun;if(!r)return;let cur=null;
-  while(r.queue.length&&r.queue[0].t<=ac.currentTime)cur=r.queue.shift().st;
-  if(cur!==null){const ph=$('playhead'),cell=$('seqgrid').querySelector(`.rc[data-step="${cur}"]`);
-    if(cell){ph.style.display='block';ph.style.left=cell.offsetLeft+'px';
-      const w=$('seqwrap');if(cell.offsetLeft>w.scrollLeft+w.clientWidth-60||cell.offsetLeft<w.scrollLeft+64)w.scrollLeft=cell.offsetLeft-80}}
+  while(r.queue.length&&r.queue[0].t<=ac.currentTime)cur=r.queue.shift();
+  if(cur){
+    if(r.mode==='seq'){const ph=$('playhead'),cell=$('seqgrid').querySelector(`.rc[data-step="${cur.st}"]`);
+      if(cell){ph.style.display='block';ph.style.left=cell.offsetLeft+'px';
+        const w=$('seqwrap');if(cell.offsetLeft>w.scrollLeft+w.clientWidth-60||cell.offsetLeft<w.scrollLeft+64)w.scrollLeft=cell.offsetLeft-80}}
+    else{const row=r.plan[cur.i].row;for(const el of document.querySelectorAll('.arow'))el.classList.toggle('playing',+el.dataset.i===row)}}
   requestAnimationFrame(seqFrame);
 }
 /* events */
@@ -749,7 +803,7 @@ $('seqgrid').addEventListener('keydown',e=>{
   if(mv){e.preventDefault();typed='';advance(mv[0]);q.str=Math.max(0,Math.min(nStr()-1,q.str+mv[1]));render();$('seqgrid').focus({preventScroll:true});return}
   if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();setNote(S.instr,q.str,q.cur,null);render();$('seqgrid').focus({preventScroll:true})}
 });
-$('splay').addEventListener('click',()=>seqRun?seqStop():seqStart());
+$('splay').addEventListener('click',()=>seqRun?seqStop():seqStart(null,S.seq.loop,'seq'));
 $('sbpm').addEventListener('change',e=>{S.seq.bpm=Math.max(40,Math.min(260,+e.target.value||100));render()});
 $('sbeats').addEventListener('change',e=>{S.seq.beats=+e.target.value;render()});
 $('sbars').addEventListener('change',e=>{S.seq.bars=+e.target.value;render()});
@@ -764,9 +818,6 @@ $('srest').addEventListener('click',()=>{advance(S.seq.len);render()});
 $('sdel').addEventListener('click',()=>{setNote(S.instr,S.seq.str,S.seq.cur,null);render()});
 $('sfret').addEventListener('change',e=>{const v=e.target.value.trim();
   if(v===''){setNote(S.instr,S.seq.str,S.seq.cur,null)}else{const f=Math.max(0,Math.min(frets(),Math.round(+v)));if(!isNaN(f)){setNote(S.instr,S.seq.str,S.seq.cur,f);seqHear()}}render()});
-let clearArm=0;
-$('sclear').addEventListener('click',()=>{if(Date.now()-clearArm<3000){S.seq.notes={guitar:[],bass:[]};S.seq.drums=[];S.seq.cur=0;clearArm=0;$('sclear').textContent='Clear riff';render();$('smsg').textContent='Riff cleared.'}
-  else{clearArm=Date.now();$('sclear').textContent='Click again to clear';setTimeout(()=>{$('sclear').textContent='Clear riff'},3000)}});
 $('scopy').addEventListener('click',async()=>{const code=JSON.stringify({v:1,seq:{bpm:S.seq.bpm,beats:S.seq.beats,bars:S.seq.bars,notes:S.seq.notes,drums:S.seq.drums},tun:S.tun,tid:S.tid});
   $('scode').value=code;try{await navigator.clipboard.writeText(code);$('smsg').textContent='Riff code copied. Paste it anywhere to keep it.'}catch(e){$('smsg').textContent='Copy was blocked; select the code in the box and copy it.'}});
 $('sload').addEventListener('click',()=>{try{const o=JSON.parse($('scode').value);if(!o||!o.seq||!o.seq.notes)throw 0;
@@ -787,29 +838,36 @@ function trackBytes(evs,endTick){
   for(const e of evs){out.push(...vlq(e.t-last),...e.d);last=e.t}
   out.push(...vlq(Math.max(0,endTick-last)),0xFF,0x2F,0x00);return out;
 }
-function laneEvents(l,ch){
-  const T=totalSteps(),t=laneTun(l),evs=[],ks=S.exp.pmMode==='ks'&&l==='guitar';
+function laneEvents(l,ch,plan){
+  const t=laneTun(l),evs=[],ks=S.exp.pmMode==='ks'&&l==='guitar';
   const prog=l==='bass'?33:(S.tone==='drive'?29:27);
   evs.push({t:0,o:-2,d:txt(0x03,l==='guitar'?'Guitar':'Bass')},{t:0,o:-1,d:[0xC0|ch,prog]});
-  let lastPM=null;
-  const notes=S.seq.notes[l].filter(n=>n.step<T&&n.s<t.length).sort((a,b)=>a.step-b.step);
-  for(const n of notes){
-    const on=n.step*TPS,off=Math.min(n.step+n.len,T)*TPS,key=Math.max(0,Math.min(127,t[n.s]+n.f));
-    let vel=n.acc?120:96;if(n.pm&&!ks)vel=n.acc?104:80;
-    if(ks&&!!n.pm!==lastPM){const k=n.pm?S.exp.ksPM:S.exp.ksOpen;evs.push({t:on,o:1,d:[0x90|ch,k,100]},{t:on+TPS/4,o:0,d:[0x80|ch,k,0]});lastPM=!!n.pm}
-    evs.push({t:on,o:2,d:[0x90|ch,key,vel]},{t:off,o:0,d:[0x80|ch,key,0]});
-  }
+  let lastPM=null,base=0;
+  for(const P of plan){const T=rSteps(P.riff);
+    const notes=P.riff.notes[l].filter(n=>n.step<T&&n.s<t.length).sort((a,b)=>a.step-b.step);
+    for(const n of notes){
+      const on=base+n.step*TPS,off=base+Math.min(n.step+n.len,T)*TPS,key=Math.max(0,Math.min(127,t[n.s]+n.f));
+      let vel=n.acc?120:96;if(n.pm&&!ks)vel=n.acc?104:80;
+      if(ks&&!!n.pm!==lastPM){const k=n.pm?S.exp.ksPM:S.exp.ksOpen;evs.push({t:on,o:1,d:[0x90|ch,k,100]},{t:on+TPS/4,o:0,d:[0x80|ch,k,0]});lastPM=!!n.pm}
+      evs.push({t:on,o:2,d:[0x90|ch,key,vel]},{t:off,o:0,d:[0x80|ch,key,0]});
+    }
+    base+=T*TPS}
   return evs;
 }
-function drumEvents(){
-  const T=totalSteps(),evs=[{t:0,o:-2,d:txt(0x03,'Drums')}];
-  for(const h of S.seq.drums){if(h.step>=T)continue;const n=DRUMS.find(x=>x[0]===h.d)[2],on=h.step*TPS;evs.push({t:on,o:2,d:[0x99,n,h.d==='k'||h.d==='s'?110:90]},{t:on+TPS/2,o:0,d:[0x89,n,0]})}
+function drumEvents(plan){
+  const evs=[{t:0,o:-2,d:txt(0x03,'Drums')}];let base=0;
+  for(const P of plan){const T=rSteps(P.riff);
+    for(const h of P.riff.drums){if(h.step>=T||(h.d==='c'&&!P.first))continue;const n=DRUMS.find(x=>x[0]===h.d)[2],on=base+h.step*TPS;evs.push({t:on,o:2,d:[0x99,n,h.d==='k'||h.d==='s'?110:90]},{t:on+TPS/2,o:0,d:[0x89,n,0]})}
+    base+=T*TPS}
   return evs;
 }
-function buildMidi(lanes){
-  const T=totalSteps()*TPS,us=Math.round(60000000/S.seq.bpm);
-  const meta=[{t:0,o:0,d:txt(0x03,S.exp.name||'Riff')},{t:0,o:1,d:[0xFF,0x51,0x03,(us>>16)&255,(us>>8)&255,us&255]},{t:0,o:2,d:[0xFF,0x58,0x04,S.seq.beats,2,24,8]}];
-  const tracks=[trackBytes(meta,T),...lanes.filter(l=>l!=='drums'||S.seq.drums.length).map(l=>trackBytes(l==='drums'?drumEvents():laneEvents(l,S.exp.ch[l]-1),T))];
+function buildMidi(lanes,plan,title){
+  if(!plan)plan=[{riff:S.seq,row:-1,first:true}];
+  const T=plan.reduce((a,P)=>a+rSteps(P.riff),0)*TPS,us=Math.round(60000000/S.seq.bpm);
+  const meta=[{t:0,o:0,d:txt(0x03,title||S.exp.name||'Riff')},{t:0,o:1,d:[0xFF,0x51,0x03,(us>>16)&255,(us>>8)&255,us&255]}];
+  let base=0,lastB=null;for(const P of plan){if(P.riff.beats!==lastB){meta.push({t:base,o:2,d:[0xFF,0x58,0x04,P.riff.beats,2,24,8]});lastB=P.riff.beats}base+=rSteps(P.riff)*TPS}
+  const has=l=>l==='drums'?plan.some(P=>P.riff.drums.length):true;
+  const tracks=[trackBytes(meta,T),...lanes.filter(has).map(l=>trackBytes(l==='drums'?drumEvents(plan):laneEvents(l,S.exp.ch[l]-1,plan),T))];
   return new Uint8Array([...chunk('MThd',[0,1,0,tracks.length,PPQ>>8,PPQ&255]),...tracks.flatMap(tr=>chunk('MTrk',tr))]);
 }
 const fileBase=()=>((S.exp.name||'riff').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-')||'riff');
@@ -826,14 +884,14 @@ function zipOne(name,data){
   const off=local.length+n,end=[...le(0x06054b50,4),0,0,0,0,1,0,1,0,...le(cen.length,4),...le(off,4),0,0];
   const out=new Uint8Array(off+cen.length+end.length);out.set(local,0);out.set(data,local.length);out.set(cen,off);out.set(end,off+cen.length);return out;
 }
-function download(bytes,name,type){
+function download(bytes,name,type,msgEl){const M=msgEl||$('xmsg');
   if(dlCap){
     let fn=name,data=bytes;const m=name.match(/\.(mid|wav)$/);if(m){data=zipOne(name,bytes);fn=name.replace(/\.(mid|wav)$/,'-'+m[1]+'.zip')}
-    dlCap.save({filename:fn,data:data.slice(0)}).then(()=>{$('xmsg').textContent='Saved '+fn+'.'}).catch(e=>{
-      const c=e&&e.code;$('xmsg').textContent=c==='declined'?'Save cancelled.':c==='rate_limited'?'Another save is still open; try again in a moment.':'Saving isn\u2019t available here; open the tool from GitHub Pages or the local file.'});
+    dlCap.save({filename:fn,data:data.slice(0)}).then(()=>{M.textContent='Saved '+fn+'.'}).catch(e=>{
+      const c=e&&e.code;M.textContent=c==='declined'?'Save cancelled.':c==='rate_limited'?'Another save is still open; try again in a moment.':'Saving isn\u2019t available here; open the tool from GitHub Pages or the local file.'});
     return}
   const url=URL.createObjectURL(new Blob([bytes],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
-  $('xmsg').textContent=inFrame?'If nothing downloaded, this preview blocks downloads: open the tool from GitHub Pages or the local file.':'Downloaded '+name+'.';
+  M.textContent=inFrame?'If nothing downloaded, this preview blocks downloads: open the tool from GitHub Pages or the local file.':'Downloaded '+name+'.';
 }
 function exportMidi(which){
   const lanes=which==='both'?['guitar','bass','drums']:[which];
@@ -880,9 +938,19 @@ $('xconnect').addEventListener('click',async()=>{
 $('xport').addEventListener('change',e=>{midiPanic();midiOut=e.target.value&&midiAcc?midiAcc.outputs.get(e.target.value):null;$('xmidimsg').textContent=midiOut?'Sending to '+midiOut.name+'. Arm a track in your DAW with this port as its input.':''});
 $('xpanic').addEventListener('click',midiPanic);
 /* riff files */
-$('sdl').addEventListener('click',()=>{const code=JSON.stringify({v:1,app:'riff-designer',seq:{bpm:S.seq.bpm,beats:S.seq.beats,bars:S.seq.bars,notes:S.seq.notes,drums:S.seq.drums},tun:S.tun,tid:S.tid},null,1);
+$('sdl').addEventListener('click',()=>{syncLib();const code=JSON.stringify({v:2,app:'riff-designer',bpm:S.seq.bpm,lib:S.lib,song:S.song,rid:S.seq.rid,tun:S.tun,tid:S.tid,tone:S.tone},null,1);
   download(new TextEncoder().encode(code),fileBase()+'.riff.json','application/json')});
-$('sfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('scode').value=await f.text();$('sload').click();e.target.value=''});
+$('sfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();e.target.value='';
+  let o=null;try{o=JSON.parse(text)}catch(err){}
+  if(o&&Array.isArray(o.lib)){const okN=a=>Array.isArray(a)&&a.every(n=>Number.isInteger(n.step)&&Number.isInteger(n.s)&&Number.isInteger(n.f)&&Number.isInteger(n.len));
+    const lib=o.lib.filter(x=>x&&typeof x.id==='string'&&x.notes&&okN(x.notes.guitar||[])&&okN(x.notes.bass||[])).map(x=>({id:x.id,name:String(x.name||'Riff').slice(0,40),beats:+x.beats||4,bars:+x.bars||2,crash:!!x.crash,notes:{guitar:x.notes.guitar||[],bass:x.notes.bass||[]},drums:Array.isArray(x.drums)?x.drums.filter(d=>Number.isInteger(d.step)&&DRUMS.some(k=>k[0]===d.d)):[]}));
+    if(!lib.length){$('smsg').textContent='That project file has no riffs in it.';return}
+    seqStop();S.lib=lib;const ids=new Set(lib.map(x=>x.id));
+    S.song={name:String(o.song&&o.song.name||'Untitled song').slice(0,60),loop:!!(o.song&&o.song.loop),rows:(o.song&&Array.isArray(o.song.rows)?o.song.rows:[]).filter(r=>ids.has(r.rid)).map(r=>({id:newId(),label:String(r.label||'Section').slice(0,24),rid:r.rid,reps:Math.max(1,Math.min(8,+r.reps||1))}))};
+    if(o.tun&&Array.isArray(o.tun.guitar)&&Array.isArray(o.tun.bass)){S.tun=o.tun;if(o.tid)S.tid=o.tid}
+    if(+o.bpm)S.seq.bpm=+o.bpm;if(o.tone==='drive'||o.tone==='clean')S.tone=o.tone;
+    S.seq.rid=null;loadRiff(ids.has(o.rid)?o.rid:lib[0].id);render();$('smsg').textContent=`Project loaded: ${lib.length} riff${lib.length>1?'s':''} and ${S.song.rows.length} section${S.song.rows.length===1?'':'s'}.`;return}
+  $('scode').value=text;$('sload').click()});
 
 /* ---------- Phase 4: drums, bass from guitar, WAV for Suno ---------- */
 const DRUMS=[['c','Crash',49],['o','Open hat',46],['h','Hi-hat',42],['s','Snare',38],['k','Kick',36]];
@@ -934,16 +1002,20 @@ function bassFromGuitar(){
   S.seq.notes.bass=out;return out.length;
 }
 /* offline render to WAV */
-async function renderWav(reps){
+async function renderWav(reps){const plan=[];for(let k=0;k<reps;k++)plan.push({riff:S.seq,row:-1,first:k===0});return renderPlan(plan)}
+async function renderPlan(plan){
   if(!audio())return null;
-  const sr=44100,sd=stepDur(),T=totalSteps(),dur=T*sd*reps+2;
+  const sr=44100,sd=stepDur(),total=plan.reduce((a,P)=>a+rSteps(P.riff),0),dur=total*sd+2;
   const ctx=new OfflineAudioContext(2,Math.ceil(sr*dur),sr);
   const out=ctx.createGain();out.gain.value=.7;out.connect(glue(ctx));
   const dest={guitar:chain('guitar',ctx,out),bass:chain('bass',ctx,out),drums:drumsDest(ctx,out)};
-  for(let r=0;r<reps;r++)for(let st=0;st<T;st++){const t=.05+(r*T+st)*sd;
-    for(const l of ['guitar','bass']){if(S.seq.mute[l])continue;const tu=laneTun(l);
-      for(const n of S.seq.notes[l])if(n.step===st&&n.s<tu.length)seqNoteSound(l,tu[n.s]+n.f,t,Math.min(n.len,T-st)*sd,n.pm,n.acc,dest[l],ctx)}
-    if(!S.seq.mute.drums)for(const h of S.seq.drums)if(h.step===st&&(h.d!=='c'||r===0||S.seq.crashEvery))drumSound(ctx,h.d,t,dest.drums)}
+  let base=0;
+  for(const P of plan){const rf=P.riff,T=rSteps(rf);
+    for(let st=0;st<T;st++){const t=.05+(base+st)*sd;
+      for(const l of ['guitar','bass']){if(S.seq.mute[l])continue;const tu=laneTun(l);
+        for(const n of rf.notes[l])if(n.step===st&&n.s<tu.length)seqNoteSound(l,tu[n.s]+n.f,t,Math.min(n.len,T-st)*sd,n.pm,n.acc,dest[l],ctx)}
+      if(!S.seq.mute.drums)for(const h of rf.drums)if(h.step===st&&(h.d!=='c'||P.first))drumSound(ctx,h.d,t,dest.drums)}
+    base+=T}
   const buf=await ctx.startRendering();
   const L=buf.getChannelData(0),R=buf.getChannelData(1);let peak=0;for(let i=0;i<L.length;i++)peak=Math.max(peak,Math.abs(L[i]),Math.abs(R[i]));
   const k=peak>0?.89/peak:1,n=L.length,wav=new DataView(new ArrayBuffer(44+n*4));
@@ -963,15 +1035,161 @@ $('xwav').addEventListener('click',async()=>{
   $('xwav').disabled=false;
 });
 
+/* ---------- Phase 5: riff library, arrangement, song summary ---------- */
+const clone=o=>JSON.parse(JSON.stringify(o));
+const RIFF_KEYS=['beats','bars','notes','drums','crash'];
+const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const libEntry=id=>S.lib.find(e=>e.id===id);
+function syncLib(){const e=libEntry(S.seq.rid);if(e)for(const k of RIFF_KEYS)e[k]=clone(S.seq[k])}
+function loadRiff(id){syncLib();const e=libEntry(id);if(!e)return;for(const k of RIFF_KEYS)S.seq[k]=clone(e[k]);S.seq.rid=id;S.seq.cur=0;undoBuf=null;$('sundo').hidden=true}
+function nextRiffName(){for(let j=0;j<26;j++){const i=(S.lib.length+j)%26;const n='Riff '+String.fromCharCode(65+i);if(!S.lib.some(e=>e.name===n))return n}return 'Riff '+(S.lib.length+1)}
+function ensureLib(){
+  if(!Array.isArray(S.lib))S.lib=[];
+  if(!S.lib.length){const id=newId();S.lib.push({id,name:'Riff A',...clone(Object.fromEntries(RIFF_KEYS.map(k=>[k,S.seq[k]])))});S.seq.rid=id}
+  if(!libEntry(S.seq.rid))loadRiff(S.lib[0].id);
+  if(!S.song||!Array.isArray(S.song.rows))S.song={name:'Untitled song',loop:false,rows:[]};
+}
+const rSteps=rf=>rf.bars*rf.beats*4;
+function renderRiffBar(){
+  const e=libEntry(S.seq.rid);
+  $('rsel').innerHTML=S.lib.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('rsel').value=S.seq.rid;
+  if(document.activeElement!==$('rname'))$('rname').value=e?e.name:'';
+}
+$('rsel').addEventListener('change',e=>{seqStop();loadRiff(e.target.value);render()});
+$('rname').addEventListener('input',e=>{const x=libEntry(S.seq.rid);if(x){x.name=e.target.value.slice(0,40)||'Untitled riff';save();const o=$('rsel').selectedOptions[0];if(o)o.textContent=x.name}});
+$('rname').addEventListener('change',()=>render());
+$('rnew').addEventListener('click',()=>{seqStop();syncLib();const id=newId();S.lib.push({id,name:nextRiffName(),beats:S.seq.beats,bars:S.seq.bars,notes:{guitar:[],bass:[]},drums:[],crash:S.seq.crash});loadRiff(id);render();$('smsg').textContent='New empty riff. It’s in your library.'});
+$('rdup').addEventListener('click',()=>{seqStop();syncLib();const e=libEntry(S.seq.rid),id=newId();S.lib.push({...clone(e),id,name:(e.name+' copy').slice(0,40)});loadRiff(id);render();$('smsg').textContent='Copied. Edit this one freely; the original is unchanged.'});
+let delArm=0;
+$('rdel').addEventListener('click',()=>{
+  if(S.lib.length<2){$('smsg').textContent='This is your only riff. Use Clear to empty it instead.';return}
+  const used=S.song.rows.filter(r=>r.rid===S.seq.rid).length;
+  if(Date.now()-delArm>3000){delArm=Date.now();$('rdel').textContent='Delete?';$('smsg').textContent=used?`This riff is used in ${used} section${used>1?'s':''} of your arrangement; those sections will be removed too.`:'';setTimeout(()=>{$('rdel').textContent='Delete'},3000);return}
+  delArm=0;seqStop();const id=S.seq.rid;S.lib=S.lib.filter(e=>e.id!==id);S.song.rows=S.song.rows.filter(r=>r.rid!==id);S.seq.rid=null;loadRiff(S.lib[0].id);$('rdel').textContent='Delete';render();$('smsg').textContent='Riff deleted.'});
+/* clear menu with undo */
+let undoBuf=null;
+$('sclr').addEventListener('change',e=>{
+  const v=e.target.value;e.target.value='';if(!v)return;
+  undoBuf={rid:S.seq.rid,notes:clone(S.seq.notes),drums:clone(S.seq.drums)};
+  if(v==='guitar'||v==='gb'||v==='all')S.seq.notes.guitar=[];
+  if(v==='bass'||v==='gb'||v==='all')S.seq.notes.bass=[];
+  if(v==='drums'||v==='all')S.seq.drums=[];
+  $('sundo').hidden=false;render();
+  $('smsg').textContent={guitar:'Guitar cleared.',bass:'Bass cleared.',drums:'Drums cleared.',gb:'Guitar and bass cleared.',all:'Riff cleared.'}[v]+' Undo brings it back.';
+});
+$('sundo').addEventListener('click',()=>{if(!undoBuf||undoBuf.rid!==S.seq.rid){$('sundo').hidden=true;return}S.seq.notes=undoBuf.notes;S.seq.drums=undoBuf.drums;undoBuf=null;$('sundo').hidden=true;render();$('smsg').textContent='Restored.'});
+/* arrangement */
+const SECTIONS=['Intro','Verse','Pre-chorus','Chorus','Bridge','Breakdown','Solo','Interlude','Outro'];
+const DEFAULT_ORDER=['Intro','Verse','Chorus','Verse','Chorus','Bridge','Chorus','Outro'];
+function songPlan(){syncLib();const plan=[];S.song.rows.forEach((row,ri)=>{const e=libEntry(row.rid);if(!e)return;for(let k=0;k<row.reps;k++)plan.push({riff:e,row:ri,first:k===0})});return plan}
+const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+function renderArr(){
+  syncLib();
+  if(document.activeElement!==$('aname'))$('aname').value=S.song.name;
+  $('abpm').value=S.seq.bpm;$('aloop').checked=!!S.song.loop;
+  const rows=S.song.rows;
+  $('arows').innerHTML=rows.length?rows.map((r,i)=>{const e=libEntry(r.rid);const bars=e?e.bars*r.reps:0;
+    return `<div class="arow" data-i="${i}"><span class="anum">${i+1}</span>
+      <input class="alabel" list="secnames" value="${esc(r.label)}" maxlength="24" aria-label="Section name">
+      <select class="ariff" aria-label="Riff">${S.lib.map(x=>`<option value="${esc(x.id)}"${x.id===r.rid?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+      <select class="areps" aria-label="Times">${[1,2,3,4,6,8].map(n=>`<option value="${n}"${n===r.reps?' selected':''}>×${n}</option>`).join('')}</select>
+      <span class="abars">${bars} bar${bars===1?'':'s'}</span>
+      <span class="aact"><button data-act="edit" title="Edit this riff in the Sequencer">Edit riff</button><button data-act="up" aria-label="Move up"${i===0?' disabled':''}>↑</button><button data-act="dn" aria-label="Move down"${i===rows.length-1?' disabled':''}>↓</button><button data-act="rm" aria-label="Remove section">✕</button></span></div>`}).join('')
+    :'<p class="note">No sections yet. Each section plays one riff from your library, as many times as you set. Add one below.</p>';
+  const plan=songPlan(),steps=plan.reduce((a,p)=>a+rSteps(p.riff),0),bars=plan.reduce((a,p)=>a+p.riff.bars,0);
+  $('ainfo').textContent=rows.length?`${rows.length} section${rows.length>1?'s':''} · ${bars} bars · about ${mmss(steps*stepDur())} at ${S.seq.bpm} BPM`:'';
+  $('asum').value=songSummary();
+}
+$('aname').addEventListener('input',e=>{S.song.name=e.target.value.slice(0,60);save()});
+$('aname').addEventListener('change',()=>render());
+$('abpm').addEventListener('change',e=>{S.seq.bpm=Math.max(40,Math.min(260,+e.target.value||100));render()});
+$('aloop').addEventListener('change',e=>{S.song.loop=e.target.checked;save()});
+$('aadd').addEventListener('click',()=>{const rows=S.song.rows,last=rows[rows.length-1];rows.push({id:newId(),label:DEFAULT_ORDER[rows.length]||'Section',rid:last?last.rid:S.seq.rid,reps:2});render()});
+$('arows').addEventListener('change',e=>{const row=e.target.closest('.arow');if(!row)return;const r=S.song.rows[+row.dataset.i];
+  if(e.target.classList.contains('alabel'))r.label=e.target.value.slice(0,24)||'Section';
+  if(e.target.classList.contains('ariff'))r.rid=e.target.value;
+  if(e.target.classList.contains('areps'))r.reps=+e.target.value;
+  render()});
+$('arows').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const i=+b.closest('.arow').dataset.i,rows=S.song.rows;
+  if(b.dataset.act==='up'&&i>0)[rows[i-1],rows[i]]=[rows[i],rows[i-1]];
+  if(b.dataset.act==='dn'&&i<rows.length-1)[rows[i+1],rows[i]]=[rows[i],rows[i+1]];
+  if(b.dataset.act==='rm')rows.splice(i,1);
+  if(b.dataset.act==='edit'){seqStop();loadRiff(rows[i].rid);location.hash='#sequencer';return}
+  seqStop();render()});
+$('aplay').addEventListener('click',()=>{if(seqRun){seqStop();return}const plan=songPlan();if(!plan.length){$('amsg').textContent='Add a section first.';return}seqStart(plan,!!S.song.loop,'arr')});
+$('amidi').addEventListener('click',()=>{const plan=songPlan();if(!plan.length){$('amsg').textContent='Add a section first.';return}
+  download(buildMidi(['guitar','bass','drums'],plan,S.song.name),songBase()+'.mid','audio/midi',$('amsg'))});
+$('awav').addEventListener('click',async()=>{const plan=songPlan();if(!plan.length){$('amsg').textContent='Add a section first.';return}
+  $('awav').disabled=true;$('amsg').textContent='Rendering the whole song… this can take a little while.';
+  try{const bytes=await renderPlan(plan);if(bytes)download(bytes,songBase()+'.wav','audio/wav',$('amsg'))}catch(e){$('amsg').textContent='Rendering failed in this browser.'}
+  $('awav').disabled=false});
+$('acopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('asum').value);$('amsg').textContent='Summary copied.'}catch(e){$('asum').select();$('amsg').textContent='Copy was blocked; the summary is selected, so copy it from the box.'}});
+const songBase=()=>((S.song.name||'song').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-')||'song');
+/* summary for Suno */
+const MAJ=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],MIN=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+function estimateKey(plan){
+  const h=Array(12).fill(0);let tot=0;
+  for(const p of plan)for(const l of ['guitar','bass']){const t=laneTun(l);for(const n of p.riff.notes[l])if(n.s<t.length){h[pc(t[n.s]+n.f)]+=n.len*(l==='bass'?1.5:1);tot+=n.len}}
+  if(!tot)return null;
+  const corr=(prof,r)=>{const x=h.map((_,i)=>h[(i+r)%12]),mx=x.reduce((a,b)=>a+b)/12,mp=prof.reduce((a,b)=>a+b)/12;let n=0,dx=0,dp=0;for(let i=0;i<12;i++){n+=(x[i]-mx)*(prof[i]-mp);dx+=(x[i]-mx)**2;dp+=(prof[i]-mp)**2}return n/Math.sqrt(dx*dp||1)};
+  const c=[];for(let r=0;r<12;r++){c.push({r,q:'major',v:corr(MAJ,r)},{r,q:'minor',v:corr(MIN,r)})}c.sort((a,b)=>b.v-a.v);
+  const N=useFlats()?FLAT:SHARP;return `${N[c[0].r]} ${c[0].q}`+(c[1].v>c[0].v-.05?` (or ${N[c[1].r]} ${c[1].q})`:'');
+}
+function riffFeel(rf){
+  const parts=[],per=4*rf.beats,beats=rf.bars*rf.beats,gt=laneTun('guitar');
+  const g=rf.notes.guitar.filter(n=>n.s<gt.length&&n.step<rSteps(rf));
+  if(g.length){
+    const on={};for(const n of g)(on[n.step]=on[n.step]||[]).push(n);
+    const ks=Object.keys(on).map(Number).sort((a,b)=>a-b),gaps=ks.slice(1).map((v,i)=>v-ks[i]).sort((a,b)=>a-b),ioi=gaps.length?gaps[Math.floor(gaps.length/2)]:16,dens=4/ioi;
+    const types={single:0,power:0,chord:0};
+    for(const k in on){const set=[...new Set(on[k].map(n=>pc(gt[n.s]+n.f)))];if(set.length===1)types.single++;else if(set.length===2&&set.some(a=>set.includes(pc(a+7))))types.power++;else types.chord++}
+    const top=Object.entries(types).sort((a,b)=>b[1]-a[1])[0][0];
+    const pm=g.filter(n=>n.pm).length/g.length,acc=g.filter(n=>n.acc).length/g.length,avg=g.reduce((a,n)=>a+n.len,0)/g.length;
+    let gp=(pm>.6?'palm-muted ':pm>.2?'partly palm-muted ':'')+({single:'single-note guitar riff',power:'power-chord guitar riff',chord:'chord-based guitar part'}[top]);
+    gp+=avg>=4?' with ringing, sustained hits':dens>=3?' in driving 16ths':dens>=1.5?' in 8ths':dens>=.75?' on the beat':', sparse';
+    if(acc>.1)gp+=', accented stabs';parts.push(gp);
+  }else parts.push('no guitar');
+  const b=rf.notes.bass;
+  if(!b.length)parts.push('no bass');
+  else{const gs=new Set(g.map(n=>n.step)),lock=b.filter(n=>gs.has(n.step)).length/b.length;parts.push(lock>.8&&g.length?'bass locked to the guitar':'independent bass line')}
+  const d=rf.drums.filter(x=>x.step<rSteps(rf));
+  if(!d.length)parts.push('no drums');
+  else{const bar=d.filter(x=>x.step<per),sn=bar.filter(x=>x.d==='s').map(x=>x.step),kk=bar.filter(x=>x.d==='k').map(x=>x.step);
+    let dp='drums';
+    if(kk.filter(s=>s%4===0).length>=rf.beats&&sn.length)dp='four-on-the-floor drums';
+    else if(sn.length===1&&sn[0]>=per/2-4&&sn[0]<=per/2)dp='half-time drums';
+    else if(sn.includes(4)&&(rf.beats<4||sn.includes(12)))dp='straight backbeat drums';
+    if(kk.length>=per/2)dp+=' with a driving kick';
+    const last=d.filter(x=>x.d==='s'&&x.step>=rSteps(rf)-4).length;if(last>=3)dp+=', fill at the end';
+    parts.push(dp)}
+  return parts.join('; ');
+}
+function tuningName(l){const t=INSTR[l].tunings.find(x=>x.id===S.tid[l]);return t?t.name:'custom ('+S.tun[l].map(m=>full(m)).join(' ')+')'}
+function songSummary(){
+  const plan=songPlan();if(!plan.length)return '';
+  const steps=plan.reduce((a,p)=>a+rSteps(p.riff),0),sigs=[...new Set(plan.map(p=>p.riff.beats+'/4'))].join(', ');
+  const lanes=[];if(plan.some(p=>p.riff.notes.guitar.length))lanes.push(S.tone==='drive'?'distorted, double-tracked electric guitar':'clean electric guitar');
+  if(plan.some(p=>p.riff.notes.bass.length))lanes.push('bass');if(plan.some(p=>p.riff.drums.length))lanes.push('drums');
+  const key=estimateKey(plan);
+  const lines=[S.song.name||'Untitled song',
+    `Tempo: ${S.seq.bpm} BPM · Time: ${sigs} · Length: about ${mmss(steps*stepDur())}`,
+    `Key (estimated): ${key||'unknown'}`,
+    `Tuning: guitar ${tuningName('guitar')}; bass ${tuningName('bass')}`,
+    `Instruments: ${lanes.join(', ')||'none yet'}`,'','Structure:'];
+  S.song.rows.forEach((r,i)=>{const e=libEntry(r.rid);if(!e)return;lines.push(`${i+1}. ${r.label}: ${e.bars*r.reps} bars (${e.name} ×${r.reps}): ${riffFeel(e)}`)});
+  return lines.join('\n');
+}
+
 /* tabs */
-function setView(){S.view=location.hash==='#sequencer'?'seq':'fret';if(S.view!=='seq')seqStop();render()}
+const viewOf=h=>h==='#sequencer'?'seq':h==='#arrangement'?'arr':'fret';
+function setView(){seqStop();S.view=viewOf(location.hash);render()}
 window.addEventListener('hashchange',setView);
 
 for(const d of document.querySelectorAll('details[data-fold]')){
   const k=d.dataset.fold;if(k in S.folds)d.open=S.folds[k];
   d.addEventListener('toggle',()=>{S.folds[k]=d.open;save();if(k==='keys'&&d.open)renderKeys()});
 }
-S.view=location.hash==='#sequencer'?'seq':'fret';
+S.view=viewOf(location.hash);ensureLib();
 render();
 }
 </script>

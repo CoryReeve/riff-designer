@@ -35,8 +35,14 @@ Still to come: triplet/swing grid, copy and paste of bars, undo.
 - Better tones: double-tracked drive guitar (left/right), saturated bass with a sub layer, drum room reverb, and a gentle mix compressor.
 - "Add a fill to the last bar" in the drum pattern menu.
 
-## Phase 5: Song structure
-Arrange saved riffs into sections (intro, verse, chorus, bridge), export the whole song, and get a summary of key, BPM, tuning and section map.
+## Phase 5: Song structure (done)
+- **Riff library**: every Sequencer riff is saved by name (New, Duplicate, Delete).
+- **Arrangement tab**: sections (Intro, Verse, Chorus… or your own names), each playing a riff ×1–8; reorder, play the whole song with the current section highlighted, loop.
+- Song-wide tempo and tuning.
+- Song export: MIDI (all parts, time-signature changes included) and a WAV of the whole song.
+- **Summary for Suno**: tempo, estimated key, tuning, instruments, and a section map with the feel of each riff (palm-muted power chords in 16ths, half-time drums, and so on).
+- Project files hold the whole library and arrangement.
+- Sequencer **Clear** menu (guitar, bass, drums, guitar + bass, everything) with Undo.
 
 ## Phase 6: Play it in (optional)
 Record from a mic or audio interface and convert to notes in the browser (e.g. Spotify's Basic Pitch model), then clean up in the grid.
