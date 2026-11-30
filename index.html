@@ -221,7 +221,11 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
       <button class="primary" id="splay" aria-pressed="false">▶ Play</button>
       <div class="seg"><button id="sback" title="Move the cursor back">◀ Back</button><button id="srest" title="Leave a rest and move on">Rest ▶</button><button id="sdel">Delete</button></div>
       <select id="sclr" aria-label="Clear part of the riff"><option value="">Clear…</option><option value="guitar">Clear guitar</option><option value="bass">Clear bass</option><option value="drums">Clear drums</option><option value="gb">Clear guitar + bass</option><option value="all">Clear everything</option></select>
-      <button id="sundo" hidden>Undo clear</button>
+      <button id="sundo" hidden>Undo</button>
+    </div>
+    <div class="tbar" style="margin-top:8px">
+      <div class="seg" role="group" aria-label="Bar tools"><button id="bcopy" title="Copy the bar the cursor is in">Copy bar</button><button id="bpaste" title="Paste into the bar the cursor is in">Paste bar</button><button id="bdup" title="Copy this bar into the next one">Duplicate bar</button></div>
+      <select id="bscope" aria-label="Which parts to copy"><option value="all">All parts</option><option value="guitar">Guitar only</option><option value="bass">Bass only</option><option value="drums">Drums only</option></select>
     </div>
     <p class="note" id="sstat" style="margin:8px 0 0"></p>
     <div class="seqwrap" id="seqwrap"><div class="seqgrid" id="seqgrid" tabindex="0" aria-label="Riff grid. Type a fret number, arrows to move, Delete to remove."></div><div class="playhead" id="playhead"></div></div>
@@ -338,7 +342,7 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
 </section>
 
 <footer class="band" style="padding-top:0">
-  <details class="fold sm" data-fold="tips"><summary>Tips</summary><p class="help"><b>Sequencer:</b> click a cell in the grid to put the cursor there, then click frets on the neck (or a chord shape) to place notes at the cursor; with "Move on after each entry" on, the cursor steps forward by the note length. For a chord built note by note, turn that off and use Rest ▶ to move on. You can also type a fret number straight into a selected cell, use the arrow keys to move, and Delete to remove. Space plays and stops.</p><p class="help" style="margin-top:8px"><b>Export:</b> MIDI files drop straight into Reaper (choose to split into separate tracks if it asks) or GarageBand. For live MIDI out, use Chrome or Edge on a desktop; iPhone browsers have no MIDI. On Linux, Reaper needs a virtual MIDI port to listen on: run <code>sudo modprobe snd-virmidi</code>, pick a "VirMIDI" port here, and enable the matching VirMIDI input in Reaper's MIDI device preferences.</p><p class="help" style="margin-top:8px">Click a fret again to remove it; one note per string, like a real hand. The small ▲▼ beside each string retune it (the tuning becomes Custom). Power modes stamp the shape from the string you click toward the higher strings, and work in drop tunings too. Octave numbering only changes the labels; MIDI numbers are the same in every DAW. Pick a chord shape to start from, then click frets to change it, and save your own versions under My shapes. Click a piano key to see where that note lives on the neck, then click one of the blue spots to use it.</p></details>
+  <details class="fold sm" data-fold="tips"><summary>Tips</summary><p class="help"><b>Sequencer:</b> click a cell in the grid to put the cursor there, then click frets on the neck (or a chord shape) to place notes at the cursor; with "Move on after each entry" on, the cursor steps forward by the note length. For a chord built note by note, turn that off and use Rest ▶ to move on. You can also type a fret number straight into a selected cell, use the arrow keys to move, and Delete to remove. Space plays and stops. Copy bar, Paste bar and Duplicate bar work on the bar the cursor is in (Ctrl+C, Ctrl+V and Ctrl+D in the grid do the same); the menu beside them picks which parts they copy.</p><p class="help" style="margin-top:8px"><b>Export:</b> MIDI files drop straight into Reaper (choose to split into separate tracks if it asks) or GarageBand. For live MIDI out, use Chrome or Edge on a desktop; iPhone browsers have no MIDI. On Linux, Reaper needs a virtual MIDI port to listen on: run <code>sudo modprobe snd-virmidi</code>, pick a "VirMIDI" port here, and enable the matching VirMIDI input in Reaper's MIDI device preferences.</p><p class="help" style="margin-top:8px">Click a fret again to remove it; one note per string, like a real hand. The small ▲▼ beside each string retune it (the tuning becomes Custom). Power modes stamp the shape from the string you click toward the higher strings, and work in drop tunings too. Octave numbering only changes the labels; MIDI numbers are the same in every DAW. Pick a chord shape to start from, then click frets to change it, and save your own versions under My shapes. Click a piano key to see where that note lives on the neck, then click one of the blue spots to use it.</p></details>
 </footer>
 
 <script>
@@ -679,7 +683,7 @@ function renderSeq(){
   const q=S.seq,T=totalSteps(),W='var(--cw)';
   for(const [id,k] of [['slen','len']])for(const b of $(id).children)b.setAttribute('aria-pressed',String(+b.dataset.v===q[k]));
   $('spm').setAttribute('aria-pressed',String(q.pm));$('sacc').setAttribute('aria-pressed',String(q.acc));
-  $('sbpm').value=q.bpm;$('sbeats').value=q.beats;$('sbars').value=q.bars;$('sloop').checked=q.loop;$('sclick').checked=q.click;$('sadv').checked=q.adv;
+  $('bscope').value=q.bscope||'all';$('sbpm').value=q.bpm;$('sbeats').value=q.beats;$('sbars').value=q.bars;$('sloop').checked=q.loop;$('sclick').checked=q.click;$('sadv').checked=q.adv;
   if(q.cur>=T)q.cur=T-1;
   const g=$('seqgrid');g.style.gridTemplateColumns=`64px repeat(${T},${W})`;
   let h='',row=1;
@@ -802,6 +806,7 @@ $('seqgrid').addEventListener('keydown',e=>{
     let f=+typed;if(f>frets())f=+e.key,typed=e.key;setNote(S.instr,q.str,q.cur,f);seqHear();render();$('seqgrid').focus({preventScroll:true});return}
   const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
   if(mv){e.preventDefault();typed='';advance(mv[0]);q.str=Math.max(0,Math.min(nStr()-1,q.str+mv[1]));render();$('seqgrid').focus({preventScroll:true});return}
+  if((e.ctrlKey||e.metaKey)&&(e.key==='c'||e.key==='v'||e.key==='d')){e.preventDefault();$({c:'bcopy',v:'bpaste',d:'bdup'}[e.key]).click();$('seqgrid').focus({preventScroll:true});return}
   if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();setNote(S.instr,q.str,q.cur,null);render();$('seqgrid').focus({preventScroll:true})}
 });
 $('splay').addEventListener('click',()=>seqRun?seqStop():seqStart(null,S.seq.loop,'seq'));
@@ -1071,14 +1076,14 @@ $('rdel').addEventListener('click',()=>{
 let undoBuf=null;
 $('sclr').addEventListener('change',e=>{
   const v=e.target.value;e.target.value='';if(!v)return;
-  undoBuf={rid:S.seq.rid,notes:clone(S.seq.notes),drums:clone(S.seq.drums)};
+  undoBuf={rid:S.seq.rid,notes:clone(S.seq.notes),drums:clone(S.seq.drums),bars:S.seq.bars};
   if(v==='guitar'||v==='gb'||v==='all')S.seq.notes.guitar=[];
   if(v==='bass'||v==='gb'||v==='all')S.seq.notes.bass=[];
   if(v==='drums'||v==='all')S.seq.drums=[];
   $('sundo').hidden=false;render();
   $('smsg').textContent={guitar:'Guitar cleared.',bass:'Bass cleared.',drums:'Drums cleared.',gb:'Guitar and bass cleared.',all:'Riff cleared.'}[v]+' Undo brings it back.';
 });
-$('sundo').addEventListener('click',()=>{if(!undoBuf||undoBuf.rid!==S.seq.rid){$('sundo').hidden=true;return}S.seq.notes=undoBuf.notes;S.seq.drums=undoBuf.drums;undoBuf=null;$('sundo').hidden=true;render();$('smsg').textContent='Restored.'});
+$('sundo').addEventListener('click',()=>{if(!undoBuf||undoBuf.rid!==S.seq.rid){$('sundo').hidden=true;return}S.seq.notes=undoBuf.notes;S.seq.drums=undoBuf.drums;if(undoBuf.bars)S.seq.bars=undoBuf.bars;undoBuf=null;$('sundo').hidden=true;render();$('smsg').textContent='Restored.'});
 /* arrangement */
 const SECTIONS=['Intro','Verse','Pre-chorus','Chorus','Bridge','Breakdown','Solo','Interlude','Outro'];
 const DEFAULT_ORDER=['Intro','Verse','Chorus','Verse','Chorus','Bridge','Chorus','Outro'];
@@ -1180,6 +1185,37 @@ function songSummary(){
   S.song.rows.forEach((r,i)=>{const e=libEntry(r.rid);if(!e)return;lines.push(`${i+1}. ${r.label}: ${e.bars*r.reps} bars (${e.name} ×${r.reps}): ${riffFeel(e)}`)});
   return lines.join('\n');
 }
+
+/* copy / paste bars */
+let barClip=null;
+const barOf=st=>Math.floor(st/(4*S.seq.beats));
+const scopeLanes=()=>({all:['guitar','bass','drums'],guitar:['guitar'],bass:['bass'],drums:['drums']})[S.seq.bscope||'all'];
+const SCOPE_NAME={all:'all parts',guitar:'guitar',bass:'bass',drums:'drums'};
+function snapshot(){undoBuf={rid:S.seq.rid,notes:clone(S.seq.notes),drums:clone(S.seq.drums),bars:S.seq.bars};$('sundo').hidden=false}
+function copyBar(b){
+  const per=4*S.seq.beats,a=b*per,z=a+per,lanes=scopeLanes();
+  barClip={per,lanes,notes:{},drums:[]};
+  for(const l of ['guitar','bass'])if(lanes.includes(l))barClip.notes[l]=S.seq.notes[l].filter(n=>n.step>=a&&n.step<z).map(n=>({...n,step:n.step-a,len:Math.min(n.len,z-n.step)}));
+  if(lanes.includes('drums'))barClip.drums=S.seq.drums.filter(h=>h.step>=a&&h.step<z).map(h=>({...h,step:h.step-a}));
+  return lanes;
+}
+function pasteBar(b){
+  if(!barClip)return false;const per=4*S.seq.beats,a=b*per,z=a+per;
+  for(const l of ['guitar','bass']){if(!barClip.lanes.includes(l))continue;
+    const arr=S.seq.notes[l].filter(n=>n.step<a||n.step>=z);for(const n of arr)if(n.step<a&&n.step+n.len>a)n.len=a-n.step;
+    for(const n of barClip.notes[l]||[])if(n.step<per)arr.push({...n,step:a+n.step,len:Math.min(n.len,per-n.step)});
+    S.seq.notes[l]=arr}
+  if(barClip.lanes.includes('drums')){const arr=S.seq.drums.filter(h=>h.step<a||h.step>=z);for(const h of barClip.drums)if(h.step<per)arr.push({...h,step:a+h.step});S.seq.drums=arr}
+  return true;
+}
+$('bcopy').addEventListener('click',()=>{const b=barOf(S.seq.cur);copyBar(b);$('smsg').textContent=`Copied bar ${b+1} (${SCOPE_NAME[S.seq.bscope||'all']}). Move the cursor to another bar and press Paste.`;render()});
+$('bpaste').addEventListener('click',()=>{if(!barClip){$('smsg').textContent='Copy a bar first.';return}const b=barOf(S.seq.cur);snapshot();pasteBar(b);render();$('smsg').textContent=`Pasted into bar ${b+1}. Undo takes it back.`});
+$('bdup').addEventListener('click',()=>{
+  const b=barOf(S.seq.cur);
+  if(b+1>=S.seq.bars){if(S.seq.bars>=8){$('smsg').textContent='The riff is already 8 bars long; there is no next bar to fill.';return}snapshot();S.seq.bars++}else snapshot();
+  const keep=barClip;copyBar(b);pasteBar(b+1);barClip=keep;S.seq.cur=Math.min(S.seq.cur+4*S.seq.beats,totalSteps()-1);render();
+  $('smsg').textContent=`Bar ${b+1} copied into bar ${b+2} (${SCOPE_NAME[S.seq.bscope||'all']}). Undo takes it back.`});
+$('bscope').addEventListener('change',e=>{S.seq.bscope=e.target.value;save()});
 
 /* tabs */
 const viewOf=h=>h==='#sequencer'?'seq':h==='#arrangement'?'arr':'fret';

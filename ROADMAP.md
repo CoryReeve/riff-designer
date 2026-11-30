@@ -17,7 +17,9 @@ Lives in the same page as a second view (Fretboard / Sequencer tabs), sharing th
 
 Done: Fretboard / Sequencer tabs; guitar and bass lanes; 16th-note grid, 1–8 bars, 3–7 beats per bar, tempo; step entry from the neck, power modes and chord shapes, or type frets into the grid; note lengths, palm mute and accent per note; loop, click track, lane mute; riff code to copy and load.
 
-Still to come: triplet/swing grid, copy and paste of bars, undo.
+Added later: Copy bar, Paste bar and Duplicate bar (all parts or one), with Undo.
+
+Shelved: triplet/swing grid (not needed for now).
 
 - **Palm muting** belongs here, as a per-note articulation. In the browser it's previewed with a shorter decay and a darker tone. MIDI has no standard palm-mute message, so on export it becomes whatever the chosen guitar plugin expects (usually a keyswitch note or a velocity range), set per plugin.
 
@@ -44,7 +46,7 @@ Still to come: triplet/swing grid, copy and paste of bars, undo.
 - Project files hold the whole library and arrangement.
 - Sequencer **Clear** menu (guitar, bass, drums, guitar + bass, everything) with Undo.
 
-## Phase 6: Play it in (optional)
+## Phase 6: Play it in (optional, on hold until the current version has been used for a while)
 Record from a mic or audio interface and convert to notes in the browser (e.g. Spotify's Basic Pitch model), then clean up in the grid.
 
 ## Later or separate: sheet music to guitar
