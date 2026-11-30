@@ -1,6 +1,6 @@
 # Roadmap
 
-Each phase ships as a working version of the same page.
+Each phase ships as a working version of the same page. Phases 1–5 are done; what each one added is listed below as a history.
 
 ## Phase 1: Fretboard reference (done)
 Instrument and tuning, click frets, note names, MIDI numbers, chord name, keyboard, sound.
@@ -10,7 +10,7 @@ Instrument and tuning, click frets, note names, MIDI numbers, chord name, keyboa
 - [x] **Chord shapes.** Pick a chord (open chords, movable E-shape and A-shape barres, power chords) and have it placed on the neck as a starting point, then click to modify it. Save your own variants (e.g. a G with the B string at fret 3 added) under your own names. Shapes keep their frets in E♭ tuning (names update) and adjust the low string in drop tunings.
 - [x] **Piano to neck.** Click a key to see every place on the neck that plays that pitch, then click one to select it. The first step toward going from notation to guitar.
 
-## Phase 2: Riff sequencer (first version done)
+## Phase 2: Riff sequencer (done)
 Tab-style grid (strings × time steps), tempo, time signature, note lengths, accents, looped playback.
 
 Lives in the same page as a second view (Fretboard / Sequencer tabs), sharing the neck, tuning, chord shapes and sound, so nothing is built twice.
