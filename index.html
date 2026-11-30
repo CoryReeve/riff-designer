@@ -108,6 +108,10 @@ kbd{font:600 12px Barlow;border:1px solid var(--line);border-radius:4px;padding:
 .tabs a{font:700 20px/1 "Barlow Condensed",sans-serif;color:var(--mute);text-decoration:none;padding:12px 16px 10px;border-bottom:3px solid transparent;margin-bottom:-2px;min-height:44px}
 .tabs a[aria-current=true]{color:var(--ink);border-bottom-color:var(--red)}
 .tabs a:focus-visible{outline:3px solid var(--red2);outline-offset:-3px}
+.txt{font:inherit;font-size:16px;width:200px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.filebtn{display:inline-flex;align-items:center;font-weight:600;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+.filebtn:focus-within{outline:3px solid var(--red2);outline-offset:2px}
 .num{font:inherit;font-size:16px;width:88px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -202,10 +206,27 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
         <div class="checks"><label><input type="checkbox" id="sloop"> Loop</label><label><input type="checkbox" id="sclick"> Click track</label></div>
       </div>
     </details>
+    <details class="fold sm" data-fold="export" open><summary>Export to your DAW</summary>
+      <p class="note" id="xframe" hidden>You're in the Claude preview, which blocks downloads and MIDI. Open the tool from GitHub Pages or the local file for these.</p>
+      <div class="controls" style="margin-top:4px">
+        <div class="ctl"><span>Riff name</span><input id="xname" class="txt" maxlength="40" aria-label="Riff name"></div>
+        <div class="ctl"><span>MIDI file</span><div class="seg"><button id="xboth">Guitar + bass</button><button id="xgtr">Guitar</button><button id="xbass">Bass</button></div></div>
+        <div class="ctl"><span>Palm mute in MIDI as</span><select id="xpm"><option value="vel">Softer notes (velocity 80)</option><option value="ks">Keyswitch notes</option></select></div>
+        <div class="ctl" id="xks"><span>Keyswitch: mute / open</span><div style="display:flex;gap:6px"><input id="xkspm" type="number" min="0" max="127" class="num" aria-label="Palm mute keyswitch note"><input id="xksopen" type="number" min="0" max="127" class="num" aria-label="Open keyswitch note"></div></div>
+      </div>
+      <p class="note">Files have a tempo, time signature and one named track per part (guitar on its channel, bass on its), so Reaper and GarageBand import them as separate tracks. Accents go out as louder notes. Keyswitch numbers are MIDI note numbers; check your guitar plugin's manual for the right ones.</p>
+      <div class="controls">
+        <div class="ctl"><span>Live MIDI out</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="xconnect">Connect MIDI</button><select id="xport" aria-label="MIDI output"><option value="">Not connected</option></select><button id="xpanic" title="Stop all notes">All notes off</button></div></div>
+        <div class="ctl"><span>Channel: guitar / bass</span><div style="display:flex;gap:6px"><input id="xchg" type="number" min="1" max="16" class="num" aria-label="Guitar MIDI channel"><input id="xchb" type="number" min="1" max="16" class="num" aria-label="Bass MIDI channel"></div></div>
+        <div class="checks"><label><input type="checkbox" id="xlocal"> Also play sound here</label></div>
+      </div>
+      <p class="note" id="xmidimsg"></p>
+      <div class="msg" id="xmsg" role="status"></div>
+    </details>
     <details class="fold sm" data-fold="save"><summary>Save or load this riff</summary>
       <p class="note">Your riff is kept in this browser. To keep a copy elsewhere (or move it to another device), copy the riff code and paste it into a note; paste it back here to load it.</p>
       <textarea id="scode" rows="3" aria-label="Riff code"></textarea>
-      <div class="btns" style="margin-top:8px"><button id="scopy">Copy riff code</button><button id="sload">Load riff code</button><button id="sclear">Clear riff</button></div>
+      <div class="btns" style="margin-top:8px"><button id="scopy">Copy riff code</button><button id="sload">Load riff code</button><button id="sdl">Download riff file</button><label class="filebtn">Open riff file<input type="file" id="sfile" accept=".json,application/json"></label><button id="sclear">Clear riff</button></div>
     </details>
     <div class="msg" id="smsg" role="status"></div>
   </div>
@@ -255,7 +276,7 @@ details.fold>summary:focus-visible{outline:3px solid var(--red2);outline-offset:
 </section>
 
 <footer class="band" style="padding-top:0">
-  <details class="fold sm" data-fold="tips"><summary>Tips</summary><p class="help"><b>Sequencer:</b> click a cell in the grid to put the cursor there, then click frets on the neck (or a chord shape) to place notes at the cursor; with "Move on after each entry" on, the cursor steps forward by the note length. For a chord built note by note, turn that off and use Rest ▶ to move on. You can also type a fret number straight into a selected cell, use the arrow keys to move, and Delete to remove. Space plays and stops.</p><p class="help" style="margin-top:8px">Click a fret again to remove it; one note per string, like a real hand. The small ▲▼ beside each string retune it (the tuning becomes Custom). Power modes stamp the shape from the string you click toward the higher strings, and work in drop tunings too. Octave numbering only changes the labels; MIDI numbers are the same in every DAW. Pick a chord shape to start from, then click frets to change it, and save your own versions under My shapes. Click a piano key to see where that note lives on the neck, then click one of the blue spots to use it.</p></details>
+  <details class="fold sm" data-fold="tips"><summary>Tips</summary><p class="help"><b>Sequencer:</b> click a cell in the grid to put the cursor there, then click frets on the neck (or a chord shape) to place notes at the cursor; with "Move on after each entry" on, the cursor steps forward by the note length. For a chord built note by note, turn that off and use Rest ▶ to move on. You can also type a fret number straight into a selected cell, use the arrow keys to move, and Delete to remove. Space plays and stops.</p><p class="help" style="margin-top:8px"><b>Export:</b> MIDI files drop straight into Reaper (choose to split into separate tracks if it asks) or GarageBand. For live MIDI out, use Chrome or Edge on a desktop; iPhone browsers have no MIDI. On Linux, Reaper needs a virtual MIDI port to listen on: run <code>sudo modprobe snd-virmidi</code>, pick a "VirMIDI" port here, and enable the matching VirMIDI input in Reaper's MIDI device preferences.</p><p class="help" style="margin-top:8px">Click a fret again to remove it; one note per string, like a real hand. The small ▲▼ beside each string retune it (the tuning becomes Custom). Power modes stamp the shape from the string you click toward the higher strings, and work in drop tunings too. Octave numbering only changes the labels; MIDI numbers are the same in every DAW. Pick a chord shape to start from, then click frets to change it, and save your own versions under My shapes. Click a piano key to see where that note lives on the neck, then click one of the blue spots to use it.</p></details>
 </footer>
 
 <script>
@@ -295,8 +316,9 @@ const $=id=>document.getElementById(id);
 
 let S={instr:'guitar',tun:{guitar:INSTR.guitar.tunings[0].notes.slice(),bass:INSTR.bass.tunings[0].notes.slice()},
   tid:{guitar:'std',bass:'std'},mode:'single',acc:'auto',oct:'sci',tone:'clean',sound:true,labels:false,ghost:true,sel:{guitar:[],bass:[]},croot:7,ctype:'',cpitch:'shape',mine:[],folds:{},view:'fret',
-  seq:{bpm:100,beats:4,bars:2,loop:true,click:false,len:1,pm:false,acc:false,adv:true,cur:0,str:0,notes:{guitar:[],bass:[]},mute:{guitar:false,bass:false}}};
-try{const s=JSON.parse(localStorage.getItem('fret2midi')||'null');if(s&&s.tun)S=Object.assign(S,s)}catch(e){}
+  seq:{bpm:100,beats:4,bars:2,loop:true,click:false,len:1,pm:false,acc:false,adv:true,cur:0,str:0,notes:{guitar:[],bass:[]},mute:{guitar:false,bass:false}},
+  exp:{name:'Riff',pmMode:'vel',ksPM:24,ksOpen:26,ch:{guitar:1,bass:2},local:true}};
+try{const s=JSON.parse(localStorage.getItem('fret2midi')||'null');if(s&&s.tun){const d=S;S=Object.assign({},d,s);S.seq=Object.assign({},d.seq,s.seq||{});S.exp=Object.assign({},d.exp,s.exp||{})}}catch(e){}
 const save=()=>{try{localStorage.setItem('fret2midi',JSON.stringify(S))}catch(e){}};
 
 const tuning=()=>S.tun[S.instr];
@@ -425,7 +447,7 @@ function render(){
   for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.dataset.view!==S.view;
   for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',String(a.dataset.tab===S.view));
   $('neckhint').textContent=S.view==='seq'?'Click frets (or a chord shape) to place notes at the cursor in the '+(S.instr==='guitar'?'guitar':'bass')+' lane.':'';
-  renderControls();renderShapes();renderNeck();renderReadout();if(S.view==='seq')renderSeq();else renderKeys();save()}
+  renderControls();renderShapes();renderNeck();renderReadout();if(S.view==='seq'){renderSeq();renderExport()}else renderKeys();save()}
 
 /* ---------- audio: Karplus-Strong pluck ---------- */
 let ac=null,master=null,cache={};
@@ -461,6 +483,8 @@ function chain(ins=S.instr){
 }
 function play(ms,gap){
   if(!audio()||!ms.length)return;
+  ms.forEach((m,i)=>midiSend(S.instr,m,ac.currentTime+.02+i*gap,1.2,96));
+  if(midiOut&&!S.exp.local)return;
   const dest=chain(),t0=ac.currentTime+.02;
   ms.forEach((m,i)=>{const src=ac.createBufferSource();src.buffer=pluck(m);const g=ac.createGain();g.gain.value=.5/Math.sqrt(ms.length);src.connect(g);g.connect(dest);src.start(t0+i*gap)});
 }
@@ -613,6 +637,8 @@ function renderSeq(){
 /* playback */
 let seqRun=null;
 function seqNoteSound(l,m,t,dur,pm,acc,dest){
+  midiSend(l,m,t,dur,acc?120:pm&&S.exp.pmMode!=='ks'?80:96);
+  if(midiOut&&!S.exp.local)return;
   const src=ac.createBufferSource();src.buffer=pluck(m,l);
   const g=ac.createGain(),v=(acc?.8:.5)*(pm?.85:1);
   g.gain.setValueAtTime(v,t);
@@ -630,7 +656,7 @@ function seqStart(){
   $('splay').textContent='■ Stop';$('splay').setAttribute('aria-pressed','true');
 }
 function seqStop(){
-  if(!seqRun)return;clearInterval(seqRun.timer);
+  if(!seqRun)return;midiPanic();clearInterval(seqRun.timer);
   const d=seqRun.dest;seqRun=null;try{const now=ac.currentTime;for(const k in d){d[k].disconnect()}}catch(e){}
   $('playhead').style.display='none';$('splay').textContent='▶ Play';$('splay').setAttribute('aria-pressed','false');
 }
@@ -700,6 +726,90 @@ $('sload').addEventListener('click',()=>{try{const o=JSON.parse($('scode').value
   Object.assign(S.seq,{bpm:+o.seq.bpm||100,beats:+o.seq.beats||4,bars:+o.seq.bars||2,notes:{guitar:o.seq.notes.guitar||[],bass:o.seq.notes.bass||[]},cur:0});
   if(o.tun&&Array.isArray(o.tun.guitar)&&Array.isArray(o.tun.bass)){S.tun=o.tun;if(o.tid)S.tid=o.tid}
   render();$('smsg').textContent='Riff loaded.'}catch(e){$('smsg').textContent='That doesn’t look like riff code from this tool.'}});
+/* ---------- Phase 3: MIDI files + live MIDI out ---------- */
+const PPQ=480,TPS=PPQ/4;
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function vlq(n){const b=[n&0x7f];while(n>>=7)b.unshift((n&0x7f)|0x80);return b}
+const u32=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];
+const txt=(type,s)=>{const b=[...new TextEncoder().encode(s)];return [0xFF,type,...vlq(b.length),...b]};
+function chunk(id,data){return [...new TextEncoder().encode(id),...u32(data.length),...data]}
+function trackBytes(evs,endTick){
+  evs.sort((a,b)=>a.t-b.t||a.o-b.o);let last=0,out=[];
+  for(const e of evs){out.push(...vlq(e.t-last),...e.d);last=e.t}
+  out.push(...vlq(Math.max(0,endTick-last)),0xFF,0x2F,0x00);return out;
+}
+function laneEvents(l,ch){
+  const T=totalSteps(),t=laneTun(l),evs=[],ks=S.exp.pmMode==='ks'&&l==='guitar';
+  const prog=l==='bass'?33:(S.tone==='drive'?29:27);
+  evs.push({t:0,o:-2,d:txt(0x03,l==='guitar'?'Guitar':'Bass')},{t:0,o:-1,d:[0xC0|ch,prog]});
+  let lastPM=null;
+  const notes=S.seq.notes[l].filter(n=>n.step<T&&n.s<t.length).sort((a,b)=>a.step-b.step);
+  for(const n of notes){
+    const on=n.step*TPS,off=Math.min(n.step+n.len,T)*TPS,key=Math.max(0,Math.min(127,t[n.s]+n.f));
+    let vel=n.acc?120:96;if(n.pm&&!ks)vel=n.acc?104:80;
+    if(ks&&!!n.pm!==lastPM){const k=n.pm?S.exp.ksPM:S.exp.ksOpen;evs.push({t:on,o:1,d:[0x90|ch,k,100]},{t:on+TPS/4,o:0,d:[0x80|ch,k,0]});lastPM=!!n.pm}
+    evs.push({t:on,o:2,d:[0x90|ch,key,vel]},{t:off,o:0,d:[0x80|ch,key,0]});
+  }
+  return evs;
+}
+function buildMidi(lanes){
+  const T=totalSteps()*TPS,us=Math.round(60000000/S.seq.bpm);
+  const meta=[{t:0,o:0,d:txt(0x03,S.exp.name||'Riff')},{t:0,o:1,d:[0xFF,0x51,0x03,(us>>16)&255,(us>>8)&255,us&255]},{t:0,o:2,d:[0xFF,0x58,0x04,S.seq.beats,2,24,8]}];
+  const tracks=[trackBytes(meta,T),...lanes.map(l=>trackBytes(laneEvents(l,S.exp.ch[l]-1),T))];
+  return new Uint8Array([...chunk('MThd',[0,1,0,tracks.length,PPQ>>8,PPQ&255]),...tracks.flatMap(tr=>chunk('MTrk',tr))]);
+}
+const fileBase=()=>((S.exp.name||'riff').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-')||'riff');
+function download(bytes,name,type){
+  const url=URL.createObjectURL(new Blob([bytes],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  $('xmsg').textContent=inFrame?'If nothing downloaded, this preview blocks downloads: open the tool from GitHub Pages or the local file.':'Downloaded '+name+'.';
+}
+function exportMidi(which){
+  const lanes=which==='both'?['guitar','bass']:[which];
+  if(lanes.every(l=>!S.seq.notes[l].some(n=>n.step<totalSteps()))){$('xmsg').textContent='Nothing to export yet: that part is empty.';return}
+  download(buildMidi(lanes),fileBase()+(which==='both'?'':'-'+which)+'.mid','audio/midi');
+}
+/* live MIDI out */
+let midiAcc=null,midiOut=null;
+function midiSend(l,m,whenAudio,dur,vel){
+  if(!midiOut)return;const ch=(S.exp.ch[l]||1)-1;
+  const now=performance.now(),at=whenAudio==null?now:now+Math.max(0,(whenAudio-ac.currentTime)*1000);
+  try{midiOut.send([0x90|ch,m,vel||96],at);midiOut.send([0x80|ch,m,0],at+dur*1000)}catch(e){}
+}
+function midiPanic(){if(!midiOut)return;for(let ch=0;ch<16;ch++)try{midiOut.send([0xB0|ch,123,0])}catch(e){}}
+function renderMidiPorts(){
+  const sel=$('xport');if(!midiAcc){sel.innerHTML='<option value="">Not connected</option>';return}
+  const outs=[...midiAcc.outputs.values()];
+  sel.innerHTML='<option value="">Off</option>'+outs.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+  sel.value=midiOut?midiOut.id:'';
+  $('xmidimsg').textContent=outs.length?'':'No MIDI outputs found. On Linux, a virtual port is needed first (see Tips).';
+}
+function renderExport(){
+  $('xname').value=S.exp.name;$('xpm').value=S.exp.pmMode;$('xks').hidden=S.exp.pmMode!=='ks';
+  $('xkspm').value=S.exp.ksPM;$('xksopen').value=S.exp.ksOpen;$('xchg').value=S.exp.ch.guitar;$('xchb').value=S.exp.ch.bass;$('xlocal').checked=S.exp.local;
+  $('xframe').hidden=!inFrame;
+}
+$('xboth').addEventListener('click',()=>exportMidi('both'));
+$('xgtr').addEventListener('click',()=>exportMidi('guitar'));
+$('xbass').addEventListener('click',()=>exportMidi('bass'));
+$('xname').addEventListener('change',e=>{S.exp.name=e.target.value.slice(0,40);save()});
+$('xpm').addEventListener('change',e=>{S.exp.pmMode=e.target.value;render()});
+$('xkspm').addEventListener('change',e=>{S.exp.ksPM=Math.max(0,Math.min(127,+e.target.value||0));render()});
+$('xksopen').addEventListener('change',e=>{S.exp.ksOpen=Math.max(0,Math.min(127,+e.target.value||0));render()});
+$('xchg').addEventListener('change',e=>{S.exp.ch.guitar=+e.target.value;save()});
+$('xchb').addEventListener('change',e=>{S.exp.ch.bass=+e.target.value;save()});
+$('xlocal').addEventListener('change',e=>{S.exp.local=e.target.checked;save()});
+$('xconnect').addEventListener('click',async()=>{
+  if(!navigator.requestMIDIAccess){$('xmidimsg').textContent='This browser has no MIDI support (iPhone and Safari don’t). Use Chrome or Edge on your desktop.';return}
+  try{midiAcc=await navigator.requestMIDIAccess();midiAcc.onstatechange=renderMidiPorts;renderMidiPorts();$('xconnect').textContent='Refresh ports'}
+  catch(e){$('xmidimsg').textContent='MIDI access was blocked or isn\u2019t available here. Allow MIDI when the browser asks; in the Claude preview it won\u2019t work, so open the tool from GitHub Pages or the local file.'}
+});
+$('xport').addEventListener('change',e=>{midiPanic();midiOut=e.target.value&&midiAcc?midiAcc.outputs.get(e.target.value):null;$('xmidimsg').textContent=midiOut?'Sending to '+midiOut.name+'. Arm a track in your DAW with this port as its input.':''});
+$('xpanic').addEventListener('click',midiPanic);
+/* riff files */
+$('sdl').addEventListener('click',()=>{const code=JSON.stringify({v:1,app:'riff-designer',seq:{bpm:S.seq.bpm,beats:S.seq.beats,bars:S.seq.bars,notes:S.seq.notes},tun:S.tun,tid:S.tid},null,1);
+  download(new TextEncoder().encode(code),fileBase()+'.riff.json','application/json')});
+$('sfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('scode').value=await f.text();$('sload').click();e.target.value=''});
+
 /* tabs */
 function setView(){S.view=location.hash==='#sequencer'?'seq':'fret';if(S.view!=='seq')seqStop();render()}
 window.addEventListener('hashchange',setView);

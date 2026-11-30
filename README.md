@@ -17,6 +17,7 @@ It runs entirely in the browser: no install, no server, no account. Open `index.
 - **Piano to neck**: click a key to see every place on the neck that plays that pitch, then click one to use it.
 - **Copy notes** as plain text.
 - **Sequencer tab**: a tab-style riff grid with guitar and bass lanes. Place notes from the neck (single notes, power chords or chord shapes) at a cursor that steps forward, or type frets into the grid. Note lengths, palm mute and accent per note; tempo, beats per bar, 1–8 bars, loop, click track and lane mute. Copy a riff as code to keep it, and paste it back to load it.
+- **Export**: download a MIDI file (guitar + bass as separate named tracks, or either part alone) with tempo and time signature, ready for Reaper or GarageBand. Palm mute goes out as softer notes or as keyswitch notes for your guitar plugin. Live MIDI out sends notes straight to your DAW from Chrome or Edge. Riffs can be saved and opened as files.
 - Settings and the last selection are remembered in your browser.
 
 ## Using it

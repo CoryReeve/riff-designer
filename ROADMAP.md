@@ -21,9 +21,11 @@ Still to come: triplet/swing grid, copy and paste of bars, undo.
 
 - **Palm muting** belongs here, as a per-note articulation. In the browser it's previewed with a shorter decay and a darker tone. MIDI has no standard palm-mute message, so on export it becomes whatever the chosen guitar plugin expects (usually a keyswitch note or a velocity range), set per plugin.
 
-## Phase 3: Export
+## Phase 3: Export (done)
 - `.mid` file per part (guitar and bass as separate named tracks, tempo included).
-- Live MIDI out to a DAW through Web MIDI (Chrome).
+- Live MIDI out to a DAW through Web MIDI (Chrome, Edge), with a channel per part and an "all notes off" button.
+- Palm mute exported as softer notes or as keyswitch notes (numbers set to match your plugin).
+- Riffs saved and opened as `.riff.json` files.
 
 ## Phase 4: Render for Suno
 - "Bass follows guitar": a root-note bass line generated from the riff, then editable.
