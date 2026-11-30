@@ -759,7 +759,25 @@ function buildMidi(lanes){
   return new Uint8Array([...chunk('MThd',[0,1,0,tracks.length,PPQ>>8,PPQ&255]),...tracks.flatMap(tr=>chunk('MTrk',tr))]);
 }
 const fileBase=()=>((S.exp.name||'riff').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-')||'riff');
+/* Inside the Claude preview, files go through its save capability; MIDI isn't an allowed type there, so it's zipped. */
+let dlCap=null;
+try{if(inFrame&&window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{dlCap=d;$('xframe').textContent='You\u2019re in the Claude preview: MIDI files come zipped (unzip to get the .mid), and live MIDI out doesn\u2019t work here. On GitHub Pages or the local file, .mid files download directly.'}).catch(()=>{})}catch(e){}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipOne(name,data){
+  const nm=new TextEncoder().encode(name),crc=crc32(data),n=data.length;
+  const le=(v,w)=>Array.from({length:w},(_,i)=>(v>>>(8*i))&255);
+  const local=[...le(0x04034b50,4),...le(20,2),0,0,0,0,0,0,...le(0x21,2),...le(crc,4),...le(n,4),...le(n,4),...le(nm.length,2),0,0,...nm];
+  const cen=[...le(0x02014b50,4),...le(20,2),...le(20,2),0,0,0,0,0,0,...le(0x21,2),...le(crc,4),...le(n,4),...le(n,4),...le(nm.length,2),0,0,0,0,0,0,0,0,0,0,0,0,...le(0,4),...nm];
+  const off=local.length+n,end=[...le(0x06054b50,4),0,0,0,0,1,0,1,0,...le(cen.length,4),...le(off,4),0,0];
+  const out=new Uint8Array(off+cen.length+end.length);out.set(local,0);out.set(data,local.length);out.set(cen,off);out.set(end,off+cen.length);return out;
+}
 function download(bytes,name,type){
+  if(dlCap){
+    let fn=name,data=bytes;if(/\.mid$/.test(name)){data=zipOne(name,bytes);fn=name.replace(/\.mid$/,'-midi.zip')}
+    dlCap.save({filename:fn,data:data.slice(0)}).then(()=>{$('xmsg').textContent='Saved '+fn+'.'}).catch(e=>{
+      const c=e&&e.code;$('xmsg').textContent=c==='declined'?'Save cancelled.':c==='rate_limited'?'Another save is still open; try again in a moment.':'Saving isn\u2019t available here; open the tool from GitHub Pages or the local file.'});
+    return}
   const url=URL.createObjectURL(new Blob([bytes],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   $('xmsg').textContent=inFrame?'If nothing downloaded, this preview blocks downloads: open the tool from GitHub Pages or the local file.':'Downloaded '+name+'.';
 }
